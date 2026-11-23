@@ -2,51 +2,83 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  height: 44px;
+  padding: 0 16px;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1;
   color: var(--ink-2);
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(20, 45, 70, 0.08);
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   white-space: nowrap;
   transition: background 0.25s, color 0.25s, border-color 0.25s;
+  animation: weather-in 0.3s var(--ease) both;
+}
+@keyframes weather-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
 }
 .weather:hover {
   background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(140, 192, 221, 0.32);
+  border-color: rgba(127, 168, 196, 0.36);
 }
 
-.weather--loading {
-  min-width: 80px;
-  opacity: 0.4;
+.weather__icon {
+  font-size: 16px;
+  line-height: 1;
 }
-
-.weather__icon { font-size: 17px; line-height: 1; }
-.weather__temp { color: var(--ink); }
+.weather__temp {
+  color: var(--ink);
+}
 .weather__desc {
   font-weight: 500;
   color: var(--ink-3);
   font-size: 13px;
 }
 
-/* Transparent hero state */
+/* Hero 首屏透明顶栏状态 */
 .nav:not(.nav--solid) .weather {
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 .nav:not(.nav--solid) .weather:hover {
   color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.36);
 }
-.nav:not(.nav--solid) .weather__temp { color: #fff; }
-.nav:not(.nav--solid) .weather__desc { color: rgba(255, 255, 255, 0.75); }
+.nav:not(.nav--solid) .weather__temp {
+  color: #fff;
+}
+.nav:not(.nav--solid) .weather__desc {
+  color: rgba(255, 255, 255, 0.78);
+}
 
 @media (max-width: 860px) {
-  .weather__desc { display: none; }
+  .weather__desc {
+    display: none;
+  }
 }
 @media (max-width: 600px) {
-  .weather { padding: 5px 10px; gap: 5px; }
+  .weather {
+    height: 40px;
+    padding: 0 12px;
+    gap: 5px;
+  }
+}
+
+/* ---------- 深色 Contact 区：暗色玻璃天气胶囊 ---------- */
+.nav.nav--dark .weather {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.nav.nav--dark .weather__temp {
+  color: #fff;
+}
+.nav.nav--dark .weather__desc {
+  color: rgba(255, 255, 255, 0.68);
 }

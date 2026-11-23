@@ -15,7 +15,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(241, 246, 251, 0.55) 0%, transparent 28%);
+  background: linear-gradient(180deg, rgba(243, 245, 247, 0.55) 0%, transparent 28%);
 }
 .projects__display {
   top: -4px;
@@ -64,7 +64,7 @@
 
 .projects__tab:hover {
   color: var(--ink-2);
-  background: rgba(63, 134, 191, 0.06);
+  background: rgba(27, 59, 86, 0.06);
 }
 
 .projects__tab.is-active {
@@ -79,7 +79,7 @@
 }
 
 .projects__tab:focus-visible {
-  outline: 2px solid rgba(63, 134, 191, 0.3);
+  outline: 2px solid rgba(27, 59, 86, 0.3);
   outline-offset: 2px;
 }
 
@@ -99,7 +99,7 @@
 }
 .projects__carousel:focus-visible {
   border-radius: 14px;
-  box-shadow: 0 0 0 3px rgba(63, 134, 191, 0.18);
+  box-shadow: 0 0 0 3px rgba(27, 59, 86, 0.18);
 }
 
 .projects__stage {
@@ -118,8 +118,8 @@
   pointer-events: none;
   border-radius: 42px;
   background:
-    radial-gradient(60% 70% at 50% 20%, rgba(140, 192, 221, 0.26), transparent 68%),
-    linear-gradient(120deg, rgba(63, 134, 191, 0.12), rgba(255, 255, 255, 0));
+    radial-gradient(60% 70% at 50% 20%, rgba(127, 168, 196, 0.26), transparent 68%),
+    linear-gradient(120deg, rgba(27, 59, 86, 0.12), rgba(255, 255, 255, 0));
   opacity: 0.78;
 }
 
@@ -145,16 +145,18 @@
 }
 .projects__slide[data-pos="prev"] {
   z-index: 4;
-  opacity: 0.68;
+  opacity: 0.52;
   pointer-events: auto;
   cursor: pointer;
+  filter: brightness(0.82) saturate(0.85);
   transform: translate(calc(-50% - clamp(270px, 29vw, 460px)), -50%) scale(0.84);
 }
 .projects__slide[data-pos="next"] {
   z-index: 4;
-  opacity: 0.68;
+  opacity: 0.52;
   pointer-events: auto;
   cursor: pointer;
+  filter: brightness(0.82) saturate(0.85);
   transform: translate(calc(-50% + clamp(270px, 29vw, 460px)), -50%) scale(0.84);
 }
 .projects__slide[data-pos="far-prev"] {
@@ -178,7 +180,7 @@
   outline: none;
 }
 .projects__slide:focus-visible .project {
-  box-shadow: 0 0 0 3px rgba(63, 134, 191, 0.22), var(--shadow-lg);
+  box-shadow: 0 0 0 3px rgba(27, 59, 86, 0.22), var(--shadow-lg);
 }
 .projects__slide[data-pos="prev"] .project,
 .projects__slide[data-pos="next"] .project,
@@ -196,11 +198,11 @@
   z-index: 5;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(241, 246, 251, 0.34), rgba(255, 255, 255, 0.08));
+  background: linear-gradient(90deg, rgba(243, 245, 247, 0.34), rgba(255, 255, 255, 0.08));
 }
 .projects__slide[data-pos="next"] .project::after,
 .projects__slide[data-pos="far-next"] .project::after {
-  background: linear-gradient(270deg, rgba(241, 246, 251, 0.34), rgba(255, 255, 255, 0.08));
+  background: linear-gradient(270deg, rgba(243, 245, 247, 0.34), rgba(255, 255, 255, 0.08));
 }
 
 .projects__nav {
@@ -227,10 +229,10 @@
   background:
     radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.5), transparent 46%),
     rgba(47, 102, 144, 0.58);
-  box-shadow: 0 24px 60px rgba(63, 134, 191, 0.28);
+  box-shadow: 0 24px 60px rgba(27, 59, 86, 0.28);
 }
 .projects__nav:focus-visible {
-  outline: 3px solid rgba(63, 134, 191, 0.28);
+  outline: 3px solid rgba(27, 59, 86, 0.28);
   outline-offset: 4px;
 }
 .projects__nav--prev {
@@ -264,7 +266,7 @@
 .projects__dot:hover,
 .projects__dot:focus-visible {
   transform: scale(1.25);
-  background: rgba(63, 134, 191, 0.48);
+  background: rgba(27, 59, 86, 0.48);
   outline: none;
 }
 .projects__dot.is-active {
@@ -296,21 +298,27 @@
 }
 .project--link { cursor: pointer; }
 .projects__slide[data-pos="active"] .project:hover {
-  box-shadow: 0 34px 90px rgba(16, 44, 78, 0.2), 0 10px 28px rgba(63, 134, 191, 0.12);
-  border-color: rgba(140, 192, 221, 0.48);
+  box-shadow: 0 34px 90px rgba(16, 27, 36, 0.18), 0 10px 28px rgba(27, 59, 86, 0.10);
+  border-color: rgba(127, 168, 196, 0.48);
   background: rgba(255, 255, 255, 0.98);
 }
 .projects__slide[data-pos="active"] .project:hover::before {
-  border-color: rgba(140, 192, 221, 0.48);
+  border-color: rgba(127, 168, 196, 0.48);
+}
+/* 侧卡悬停回到全亮，明确可点击 */
+.projects__slide[data-pos="prev"]:hover,
+.projects__slide[data-pos="next"]:hover {
+  opacity: 0.94;
+  filter: brightness(1) saturate(1);
 }
 .projects__slide[data-pos="prev"] .project:hover,
 .projects__slide[data-pos="next"] .project:hover {
-  border-color: rgba(140, 192, 221, 0.42);
-  box-shadow: 0 22px 64px rgba(16, 44, 78, 0.16);
+  border-color: rgba(127, 168, 196, 0.42);
+  box-shadow: 0 22px 64px rgba(16, 27, 36, 0.16);
 }
 .projects__slide[data-pos="prev"] .project:hover::before,
 .projects__slide[data-pos="next"] .project:hover::before {
-  border-color: rgba(140, 192, 221, 0.42);
+  border-color: rgba(127, 168, 196, 0.42);
 }
 
 /* Media */
@@ -663,9 +671,9 @@
 /* === 微电影播放徽标 / 观看正片 === */
 .project__platform-badge--play {
   right: 64px;
-  background: rgba(139, 92, 246, 0.78);
+  background: rgba(27, 59, 86, 0.78);
   border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.24);
+  box-shadow: 0 10px 24px rgba(16, 27, 36, 0.28);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -676,14 +684,14 @@
   transform: translateY(1px);
 }
 .project__view-link--play {
-  color: #8b5cf6;
+  color: var(--c1);
 }
 .project__view-link--play span {
   font-size: 11px;
   transform: translateY(1px);
 }
 .project__view-link--gallery {
-  color: #10b981;
+  color: var(--c1);
 }
 
 /* === 证书查看（可点击按钮，风格与 view-link 一致但带强调底色） === */

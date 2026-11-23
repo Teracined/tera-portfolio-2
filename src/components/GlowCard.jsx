@@ -8,7 +8,7 @@ export default function GlowCard({
   as: Tag = 'div',
   className = '',
   children,
-  glowColor = '140, 192, 221',
+  glowColor = '127, 168, 196',
   glowRadius = 180,
   style,
   ...rest

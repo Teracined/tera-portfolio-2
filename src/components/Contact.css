@@ -4,42 +4,31 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: #0c1024;
+  background: #0c1420;
   color: #fff;
+  /* 利落的明暗切分，取代原先的雾状渐变带 */
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* 顶部过渡渐变：承接 Strengths 浅色区 → 平滑过渡到深色背景 */
+/* 原先的浅→深模糊过渡带会产生发灰雾感，已移除 */
 .contact::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 38%;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(180deg,
-    #f1f6fb 0%,
-    rgba(220, 228, 238, 0.72) 10%,
-    rgba(120, 140, 165, 0.28) 32%,
-    rgba(30, 40, 60, 0.08) 58%,
-    transparent 100%);
+  display: none;
 }
 
 .contact__bg { position: absolute; inset: 0; z-index: 0; }
+/* 收敛色盘：深海蓝 + 雾蓝 + 极微弱暖沙金 3 团低饱和光晕 */
 .contact__mesh {
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(36% 36% at 18% 22%, rgba(91, 141, 239, 0.55), transparent 60%),
-    radial-gradient(34% 34% at 82% 24%, rgba(139, 92, 246, 0.5), transparent 60%),
-    radial-gradient(40% 40% at 70% 82%, rgba(34, 211, 238, 0.4), transparent 60%),
-    radial-gradient(34% 34% at 24% 80%, rgba(255, 122, 89, 0.3), transparent 60%);
-  animation: meshFloat 30s var(--ease) infinite alternate;
+    radial-gradient(38% 38% at 18% 22%, rgba(35, 78, 112, 0.42), transparent 62%),
+    radial-gradient(34% 34% at 82% 26%, rgba(127, 168, 196, 0.22), transparent 62%),
+    radial-gradient(36% 36% at 62% 84%, rgba(184, 150, 104, 0.11), transparent 62%);
+  animation: meshFloat 40s var(--ease) infinite alternate;
 }
 @keyframes meshFloat {
   from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(2%, 1.5%) scale(1.03); }
+  to   { transform: translate(1.4%, 1%) scale(1.02); }
 }
 
 .contact__grid-lines {
@@ -71,21 +60,23 @@
 }
 
 .contact__core { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-.contact__core .eyebrow { color: #c9d4ff; }
+.contact__core .eyebrow { color: rgba(214, 228, 238, 0.8); }
+.contact__core .eyebrow::before { background: var(--c-sand); }
 
 .contact__title {
   margin-top: 20px;
+  font-family: var(--font-display);
   font-size: clamp(44px, 6.5vw, 96px);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 .contact__lead {
   margin-top: 24px;
-  max-width: 560px;
-  font-size: clamp(17px, 1.5vw, 21px);
+  max-width: 640px;
+  font-size: clamp(17px, 1.5vw, 20px);
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.74);
 }
 
 .contact__actions {
@@ -112,17 +103,24 @@
 .contact__rows {
   margin-top: 56px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 420px));
+  /* 两列等宽栅格；第 5 项跨满整行收尾，避免底边框在半宽处截断 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 40px;
+  max-width: 880px;
 }
 .contact__row {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
   padding: 18px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.82);
   transition: color 0.3s, border-color 0.3s, transform 0.3s var(--ease);
+}
+/* 第 5 项（抖音）跨两列，底边框完整贯穿，页脚对称收口 */
+.contact__rows > :nth-child(5) {
+  grid-column: 1 / -1;
 }
 .contact__row--button {
   width: 100%;
@@ -184,7 +182,7 @@ a.contact__row {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #c9d4ff;
+  color: rgba(214, 228, 238, 0.85);
   background: rgba(255, 255, 255, 0.08);
   opacity: 0;
   transform: translateY(2px);

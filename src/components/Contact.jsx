@@ -67,8 +67,8 @@ export default function Contact() {
               <span className="contact__row-ico">
                 <img src="/social-icons/bilibili.webp" alt="哔哩哔哩" className="contact__platform-icon" />
               </span>
-              <strong>Bilibili 主页</strong>
-              <span className="contact__platform-hint">前往主页</span>
+              <strong>Bilibili</strong>
+              <span className="contact__platform-hint">↗</span>
             </a>
             <a
               className="contact__row contact__row--platform motion-card"
@@ -79,8 +79,8 @@ export default function Contact() {
               <span className="contact__row-ico">
                 <img src="/social-icons/douyin.webp" alt="抖音" className="contact__platform-icon" />
               </span>
-              <strong>抖音主页</strong>
-              <span className="contact__platform-hint">前往主页</span>
+              <strong>抖音</strong>
+              <span className="contact__platform-hint">↗</span>
             </a>
           </div>
         </div>

@@ -1,58 +1,70 @@
-/* === vue-mini-player 风格 === */
+/* ============================================================
+   MusicPlayer — 折叠式黑胶微件
+   默认 48px 旋转唱片圆钮，悬停/聚焦才横向滑出曲目面板
+   ============================================================ */
+
 .mini-player {
   position: fixed;
   z-index: 999;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 18px 8px 8px;
-  border-radius: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  gap: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--ink);
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  transition: background 0.3s, box-shadow 0.3s;
-  font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  font-family: var(--font);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
 }
 
-.mini-player:hover {
-  background: rgba(255, 255, 255, 0.92);
+.mini-player.is-expanded {
+  gap: 12px;
+  padding: 6px 14px 6px 6px;
+  background: rgba(255, 255, 255, 0.82);
+  border-color: var(--line);
+  box-shadow: 0 10px 34px rgba(16, 27, 36, 0.14);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .mini-player:active {
   cursor: grabbing;
 }
 
-/* 唱片封面 */
-.mini-player__art {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: transform 0.3s;
-}
-
-.mini-player__art:hover {
-  transform: scale(1.06);
-}
-
+/* ---------- 黑胶唱片圆钮 ---------- */
 .mini-player__disc {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
   display: grid;
   place-items: center;
-  position: relative;
+  padding: 0;
+  /* 半透明白边 + 双层阴影：浅色优势区与深色联系区都能保持清晰轮廓 */
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(135deg, #3f86bf, #8b5cf6);
-  transition: transform 0.3s;
+  cursor: pointer;
+  background: linear-gradient(135deg, #1b3b56, #b89668);
+  box-shadow:
+    0 8px 24px rgba(10, 18, 28, 0.28),
+    0 0 0 1px rgba(16, 27, 36, 0.08);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.mini-player__disc:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 12px 30px rgba(10, 18, 28, 0.32),
+    0 0 0 1px rgba(16, 27, 36, 0.12);
+}
+.mini-player__disc:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 3px;
 }
 
 .mini-player__cover {
@@ -65,7 +77,7 @@
 }
 
 .is-playing .mini-player__disc {
-  animation: disc-spin 4s linear infinite;
+  animation: disc-spin 9s linear infinite;
 }
 
 @keyframes disc-spin {
@@ -73,15 +85,57 @@
   to { transform: rotate(360deg); }
 }
 
+/* 唱片中孔 */
 .mini-player__disc-hole {
-  width: 10px;
-  height: 10px;
+  position: relative;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(10, 18, 28, 0.72);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28);
 }
 
-/* 歌曲信息 */
+/* 播放时的暖沙金呼吸环 */
+.mini-player__pulse {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px rgba(184, 150, 104, 0.9);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.is-playing .mini-player__pulse {
+  opacity: 1;
+  animation: pulse-ring 2.6s var(--ease) infinite;
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: inset 0 0 0 1.5px rgba(184, 150, 104, 0.9), 0 0 0 0 rgba(184, 150, 104, 0.34); }
+  70%  { box-shadow: inset 0 0 0 1.5px rgba(184, 150, 104, 0.5), 0 0 0 9px rgba(184, 150, 104, 0); }
+  100% { box-shadow: inset 0 0 0 1.5px rgba(184, 150, 104, 0.9), 0 0 0 0 rgba(184, 150, 104, 0); }
+}
+
+/* ---------- 展开面板 ---------- */
+.mini-player__panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: max-width 0.42s var(--ease), opacity 0.3s var(--ease);
+}
+.mini-player.is-expanded .mini-player__panel {
+  max-width: 220px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .mini-player__info {
   display: flex;
   flex-direction: column;
@@ -89,102 +143,89 @@
 }
 
 .mini-player__title {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .mini-player__sub {
-  font-size: 11px;
-  color: var(--ink-3);
-  margin-top: 1px;
-  letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* 控制按钮 */
-.mini-player__controls {
-  display: flex;
-  align-items: center;
-}
-
+/* ---------- 控制按钮 ---------- */
 .mini-player__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
+  flex: none;
   border: none;
   border-radius: 50%;
   background: var(--bg-soft);
   color: var(--ink-2);
   cursor: pointer;
-  transition: background 0.25s, transform 0.25s;
+  transition: background 0.25s, color 0.25s, transform 0.25s;
 }
-
 .mini-player__btn:hover {
-  background: var(--line);
-  transform: scale(1.08);
+  background: var(--c1);
+  color: #fff;
+  transform: scale(1.06);
 }
-
 .mini-player__btn:disabled {
   opacity: 0.4;
   cursor: default;
   transform: none;
 }
-
 .mini-player__btn:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--c-sand);
   outline-offset: 3px;
 }
 
-/* 音频条 */
+/* ---------- 音频条 ---------- */
 .mini-player__bars {
   display: inline-flex;
   align-items: center;
   gap: 2.5px;
-  height: 16px;
-  margin-left: 2px;
+  height: 14px;
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.3s;
 }
+.is-playing .mini-player__bars { opacity: 1; }
 
 .mini-player__bars span {
   display: block;
-  width: 3px;
+  width: 2.5px;
   border-radius: 2px;
-  background: var(--c1);
+  background: var(--c-sand-deep);
   animation: bar-pulse 0.9s ease-in-out infinite alternate;
 }
 
-.mini-player__bars span:nth-child(1) { height: 9px; animation-delay: 0s; }
-.mini-player__bars span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
-.mini-player__bars span:nth-child(3) { height: 7px; animation-delay: 0.3s; }
+.mini-player__bars span:nth-child(1) { height: 8px; animation-delay: 0s; }
+.mini-player__bars span:nth-child(2) { height: 13px; animation-delay: 0.15s; }
+.mini-player__bars span:nth-child(3) { height: 6px; animation-delay: 0.3s; }
 
 @keyframes bar-pulse {
   0% { opacity: 0.5; transform: scaleY(0.6); }
   100% { opacity: 1; transform: scaleY(1); }
 }
 
-/* 小屏适配 */
+/* ---------- 小屏适配 ---------- */
 @media (max-width: 600px) {
-  .mini-player {
-    padding: 6px 12px 6px 6px;
-    gap: 8px;
-    border-radius: 8px;
-  }
-  .mini-player__art { width: 40px; height: 40px; }
-  .mini-player__title { font-size: 13px; }
+  .mini-player__title { font-size: 12.5px; }
   .mini-player__sub { display: none; }
-  .mini-player__btn { width: 30px; height: 30px; }
-  .mini-player__btn svg { width: 18px; height: 18px; }
+  .mini-player.is-expanded { padding: 5px 11px 5px 5px; gap: 9px; }
+  .mini-player.is-expanded .mini-player__panel { max-width: 180px; }
 }
-@media (max-width: 400px) {
-  .mini-player {
-    padding: 4px 10px 4px 4px;
-    gap: 6px;
-  }
-  .mini-player__art { width: 32px; height: 32px; }
-  .mini-player__title { font-size: 11px; }
-  .mini-player__btn { width: 28px; height: 28px; }
-  .mini-player__btn svg { width: 16px; height: 16px; }
+
+/* 触屏设备无 hover，聚焦即展开 */
+@media (hover: none) {
+  .mini-player.is-expanded { max-width: calc(100vw - 32px); }
 }

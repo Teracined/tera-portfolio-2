@@ -10,7 +10,13 @@ function GalleryImg({ url, alt, shouldLoad }) {
   }, [shouldLoad, state])
 
   const handleLoad = (e) => {
-    e.currentTarget.decode().then(() => setState('done')).catch(() => setState('done'))
+    // decode() 在图片已被缓存时仍可能 reject，兜底一样标记完成
+    const img = e.currentTarget
+    if (typeof img.decode === 'function') {
+      img.decode().then(() => setState('done')).catch(() => setState('done'))
+    } else {
+      setState('done')
+    }
   }
 
   return (
@@ -19,24 +25,32 @@ function GalleryImg({ url, alt, shouldLoad }) {
         <img
           src={url}
           alt={alt}
-          loading="lazy"
+          // loading="lazy" 与外层 IntersectionObserver 冲突，由 shouldLoad 统一控制
           decoding="async"
           onLoad={handleLoad}
           onError={(e) => {
             e.currentTarget.alt = '加载失败'
             e.currentTarget.style.opacity = '0.4'
+            setState('done')
           }}
           className={state === 'done' ? 'gallery-img--loaded' : ''}
         />
       )}
-      <div className={`gallery-img-ph ${state !== 'idle' ? 'gallery-img-ph--hidden' : ''}`} aria-hidden="true" />
+      {/* 仅在真正解码完成后隐藏占位层，避免加载期出现空洞 */}
+      <div
+        className={`gallery-img-ph ${state === 'done' ? 'gallery-img-ph--hidden' : ''}`}
+        aria-hidden="true"
+      />
     </div>
   )
 }
 
 export default function GalleryModal({ images, title, onClose }) {
   const [lightboxIndex, setLightboxIndex] = useState(null)
-  const [visibleSet, setVisibleSet] = useState(() => new Set())
+  // 首屏前 8 张直接进入可见集合，不必等 IntersectionObserver 回调
+  const [visibleSet, setVisibleSet] = useState(
+    () => new Set(images.map((_, i) => i).slice(0, 8))
+  )
   const gridRef = useRef(null)
   const itemRefs = useRef([])
   const observerRef = useRef(null)
@@ -47,6 +61,18 @@ export default function GalleryModal({ images, title, onClose }) {
 
   const goPrev = () => setLightboxIndex((i) => (i > 0 ? i - 1 : images.length - 1))
   const goNext = () => setLightboxIndex((i) => (i < images.length - 1 ? i + 1 : 0))
+
+  // 灯箱切换时预热相邻图片，避免翻页出现空白
+  useEffect(() => {
+    if (lightboxIndex === null) return
+    const preload = (i) => {
+      if (i < 0 || i >= images.length) return
+      const im = new Image()
+      im.src = images[i]
+    }
+    preload(lightboxIndex + 1)
+    preload(lightboxIndex - 1)
+  }, [lightboxIndex, images])
 
   // Shared IntersectionObserver — batched with rAF
   useEffect(() => {
@@ -167,6 +193,7 @@ export default function GalleryModal({ images, title, onClose }) {
             className="gallery-lb-image"
             src={images[lightboxIndex]}
             alt={`摄影作品 ${lightboxIndex + 1}`}
+            decoding="async"
             onClick={(e) => e.stopPropagation()}
             onError={(e) => {
               e.currentTarget.alt = '加载失败'

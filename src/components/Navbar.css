@@ -5,9 +5,10 @@
   transition: background 0.28s var(--ease), box-shadow 0.28s var(--ease);
 }
 .nav--solid {
-  background: rgba(246, 247, 251, 0.72);
-  backdrop-filter: saturate(160%) blur(16px);
-  box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(13, 18, 38, 0.05);
+  background: rgba(243, 245, 247, 0.78);
+  backdrop-filter: saturate(150%) blur(18px);
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+  box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(16, 27, 36, 0.04);
 }
 
 /* Transparent state sits over the full-bleed video → use light text */
@@ -18,15 +19,17 @@
   color: rgba(255, 255, 255, 0.75);
 }
 
+/* 三栏绝对居中：左 Logo｜中 导航轨道｜右 天气 + 联系我 */
 .nav__inner {
-  height: 78px;
-  display: flex;
+  height: var(--nav-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 
 .nav__logo {
+  justify-self: start;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -68,34 +71,76 @@
 }
 
 .nav__links {
+  justify-self: center;
   display: flex;
   align-items: center;
-  margin-left: auto;
-  margin-right: 8px;
 }
-
 .nav__links .dock-outer {
   margin: 0;
 }
-
-.nav__links .dock-panel {
-  padding-inline: 0;
-}
-
 .nav__links a {
   text-decoration: none;
 }
 
-.nav__cta { padding: 11px 22px; font-size: 14px; }
+.nav__right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-@media (max-width: 900px) {
-  .nav__cta { padding: 10px 16px; font-size: 13px; }
+/* 与导航轨道、天气胶囊严格统一 44px 高度 */
+.nav__cta {
+  height: 44px;
+  padding: 0 22px;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .nav__cta {
+    padding: 0 18px;
+    font-size: 13.5px;
+  }
 }
 
 @media (max-width: 860px) {
-  .nav__links { display: none; }
+  .nav__inner {
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav__links {
+    display: none;
+  }
 }
 
 @media (max-width: 700px) {
-  .nav__cta { display: none; }
+  /* 小屏隐藏文字 CTA，仅留天气胶囊与 Logo；两者保持同高。
+     提高特异性以压过 index.css 中后加载的 .btn { display: inline-flex } */
+  .nav .nav__cta.btn {
+    display: none;
+  }
+}
+
+/* ---------- 滚入底部深色 Contact 区时的暗色磨砂顶栏 ---------- */
+.nav.nav--dark {
+  background: rgba(12, 20, 32, 0.78);
+  backdrop-filter: saturate(150%) blur(18px);
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.nav.nav--dark .nav__logo-text {
+  color: #fff;
+}
+.nav.nav--dark .nav__logo-text em {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* 位于联系区时，“联系我”按钮以暖沙金光环标示当前位置 */
+.nav .nav__cta.btn.is-active {
+  box-shadow: 0 0 0 2px rgba(184, 150, 104, 0.7), var(--shadow-glow);
 }

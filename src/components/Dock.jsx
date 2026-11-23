@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
-import { Children, cloneElement, useMemo, useRef } from 'react'
+import { Children, cloneElement, useRef } from 'react'
 
 import './Dock.css'
 
@@ -94,21 +94,13 @@ export default function Dock({
   magnification = 74,
   distance = 180,
   panelHeight = 56,
-  dockHeight = 120,
   baseItemSize = 56,
 }) {
   const mouseX = useMotionValue(Infinity)
   const isHovered = useMotionValue(0)
 
-  const maxHeight = useMemo(
-    () => Math.max(dockHeight, magnification + magnification / 2 + 4),
-    [magnification, dockHeight]
-  )
-  const heightRow = useTransform(isHovered, [0, 1], [panelHeight, maxHeight])
-  const height = useSpring(heightRow, spring)
-
   return (
-    <motion.div style={{ height, scrollbarWidth: 'none' }} className="dock-outer">
+    <motion.div style={{ height: panelHeight }} className="dock-outer">
       <motion.div
         onMouseMove={({ pageX }) => {
           isHovered.set(1)

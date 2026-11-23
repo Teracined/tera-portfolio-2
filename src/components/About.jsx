@@ -8,14 +8,14 @@ const contacts = [
   {
     iconImage: '/social-icons/bilibili.webp',
     label: '哔哩哔哩',
-    value: 'Bilibili 主页',
+    value: 'Bilibili',
     href: 'https://space.bilibili.com/3763724',
     external: true,
   },
   {
     iconImage: '/social-icons/douyin.webp',
     label: '抖音',
-    value: '抖音主页',
+    value: '抖音',
     href: 'https://v.douyin.com/Ajyc3yb9yf0/',
     external: true,
   },
@@ -35,8 +35,8 @@ export default function About() {
           waveAmplitude={1.2}
           cursorRadius={760}
           cursorForce={0.4}
-          gradientFrom="rgba(63, 134, 191, 0.55)"
-          gradientTo="rgba(140, 192, 221, 0.34)"
+          gradientFrom="rgba(35, 78, 112, 0.34)"
+          gradientTo="rgba(184, 150, 104, 0.22)"
           glowColor="transparent"
         />
       </div>
@@ -106,17 +106,17 @@ export default function About() {
                   target="_blank"
                   rel="noreferrer"
                   className="about__contact about__contact--platform motion-card"
-                  glowColor="140, 192, 221"
+                  glowColor="127, 168, 196"
                   glowRadius={170}
                 >
                   {Inner}
-                  <span className="about__platform-hint">前往主页</span>
+                  <span className="about__platform-hint" aria-hidden="true">↗</span>
                 </GlowCard>
               ) : (
                 <GlowCard
                   key={c.label}
                   className="about__contact motion-card"
-                  glowColor="140, 192, 221"
+                  glowColor="127, 168, 196"
                   glowRadius={170}
                 >
                   {Inner}
@@ -130,7 +130,7 @@ export default function About() {
               <GlowCard
                 key={s.label}
                 className="about__stat motion-card"
-                glowColor="140, 192, 221"
+                glowColor="127, 168, 196"
                 glowRadius={170}
               >
                 <div className="about__stat-num">

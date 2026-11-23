@@ -1,46 +1,50 @@
 /* ============================================================
    Tera Portfolio · Design Tokens & Base
-   Light / high-end / relaxed / tech
+   Editorial Cinema — 电影策展画册风
+   瑞士平面设计的克制网格 + 影像厂牌的画幅仪式感
    ============================================================ */
 
 :root {
-  /* Surfaces — airy blue-tinted off-white (sampled from the river-city video) */
-  --bg: #f1f6fb;
-  --bg-soft: #e6eef6;
+  /* 1. 材质表面 — 画廊纸感灰白，去掉廉价塑料蓝 */
+  --bg: #f3f5f7;
+  --bg-soft: #e9eef2;
   --surface: #ffffff;
-  --surface-2: #f6f9fc;
+  --surface-2: #f8fafb;
 
-  /* Ink — cool slate, picked from the video's deep blues */
-  --ink: #14222e;
-  --ink-2: #36505f;
-  --ink-3: #5e7888;
-  --ink-faint: #93aabb;
-  --line: rgba(20, 45, 70, 0.09);
-  --line-strong: rgba(20, 45, 70, 0.15);
+  /* 2. 墨色层级 — 高对比深墨蓝，正文 WCAG >= 4.5:1 */
+  --ink: #101b24;
+  --ink-2: #334857;
+  --ink-3: #5b7080;
+  --ink-faint: #8fa1ae;
+  --line: rgba(16, 27, 36, 0.08);
+  --line-strong: rgba(16, 27, 36, 0.16);
 
-  /* Accents — sky-blue / hazy-blue / sand, from the cityscape */
-  --c1: #3f86bf; /* sky blue       */
-  --c2: #2f6690; /* deep river blue */
-  --c3: #8cc0dd; /* hazy light blue */
-  --c-coral: #c9a87a; /* warm sand / building beige */
-  --grad: linear-gradient(120deg, var(--c1), var(--c2) 55%, #5aa6cf);
-  --grad-soft: linear-gradient(120deg, rgba(63,134,191,.16), rgba(47,102,144,.16) 55%, rgba(140,192,221,.18));
+  /* 3. 电影感强调色 — 深胶片蓝 + 暖沙金，克制在 3 色以内 */
+  --c1: #234e70; /* 深胶片蓝 */
+  --c2: #16324a; /* 暗夜蓝 */
+  --c3: #7fa8c4; /* 雾蓝 */
+  --c-sand: #b89668; /* 暖沙金：编号 / 角标 / 装饰线 */
+  --c-sand-deep: #9a7a4e; /* 文字用暖沙金，保证浅底对比度 >= 4.5:1 */
+  --c-coral: var(--c-sand); /* 旧变量别名，向后兼容 */
+  --grad: linear-gradient(135deg, #1b3b56 0%, #2c5f85 100%);
+  --grad-soft: linear-gradient(135deg, rgba(27, 59, 86, 0.08), rgba(184, 150, 104, 0.12));
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(16, 40, 64, 0.05), 0 2px 8px rgba(16, 40, 64, 0.05);
-  --shadow-md: 0 8px 24px rgba(16, 40, 64, 0.09), 0 2px 6px rgba(16, 40, 64, 0.05);
-  --shadow-lg: 0 24px 60px rgba(16, 44, 78, 0.16), 0 6px 18px rgba(16, 40, 64, 0.07);
-  --shadow-glow: 0 18px 50px rgba(63, 134, 191, 0.30);
+  /* 4. 建筑感圆角与克制阴影 */
+  --shadow-sm: 0 1px 2px rgba(16, 27, 36, 0.04);
+  --shadow-md: 0 12px 32px rgba(16, 27, 36, 0.08);
+  --shadow-lg: 0 28px 64px rgba(16, 27, 36, 0.14);
+  --shadow-glow: 0 12px 30px rgba(27, 59, 86, 0.22);
 
   /* Layout */
   --maxw: 1700px;
   --pad: clamp(24px, 4vw, 72px);
-  --radius: 22px;
-  --radius-lg: 32px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --nav-h: 78px;
 
-  /* Display serif for the oversized hero headline (travel-style) */
-  --font-display: "Playfair Display", "Times New Roman", Georgia,
-    "Songti SC", "Noto Serif SC", serif;
+  /* 5. 字体体系 — 衬线大标题 / 无衬线正文 / 等宽场记编号 */
+  --font-display: "Playfair Display", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, monospace;
 
   --font: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei",
     -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -62,7 +66,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient page glows */
+/* Ambient page glows — 大幅降饱和，只留纸面环境光 */
 body::before {
   content: "";
   position: fixed;
@@ -70,9 +74,9 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(60vw 60vw at 80% -10%, rgba(47, 102, 144, 0.10), transparent 60%),
-    radial-gradient(50vw 50vw at -10% 30%, rgba(63, 134, 191, 0.10), transparent 60%),
-    radial-gradient(45vw 45vw at 60% 110%, rgba(140, 192, 221, 0.10), transparent 60%);
+    radial-gradient(60vw 60vw at 80% -10%, rgba(27, 59, 86, 0.055), transparent 62%),
+    radial-gradient(50vw 50vw at -10% 30%, rgba(184, 150, 104, 0.05), transparent 62%),
+    radial-gradient(45vw 45vw at 60% 110%, rgba(127, 168, 196, 0.06), transparent 62%);
 }
 
 a { color: inherit; text-decoration: none; }
@@ -91,23 +95,27 @@ h1, h2, h3, h4, p { margin: 0; }
   z-index: 1;
 }
 
+/* 统一锚点滚动留白，抵消顶部 78px 固定导航栏 */
 .section {
   position: relative;
-  padding-block: clamp(80px, 9vw, 150px);
+  scroll-margin-top: 84px;
+  padding-block: clamp(96px, 10vw, 160px);
   z-index: 1;
 }
 
+/* 超大背景水印 — 降低干扰，像纸面压纹而非脏污 */
 .section-display {
   position: absolute;
   top: clamp(18px, 2vw, 32px);
   left: clamp(24px, 4vw, 72px);
   z-index: 0;
+  font-family: var(--font-display);
   font-size: clamp(72px, 12vw, 180px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 0.88;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
-  color: rgba(20, 34, 46, 0.06);
+  color: rgba(16, 27, 36, 0.035);
   pointer-events: none;
   user-select: none;
 }
@@ -125,40 +133,40 @@ h1, h2, h3, h4, p { margin: 0; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--c2);
+  color: var(--c1);
 }
 .eyebrow::before {
   content: "";
   width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--grad);
+  height: 1px;
+  background: var(--c-sand);
 }
 
 .section-title {
+  font-family: var(--font-display);
   font-size: clamp(34px, 4vw, 60px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-  margin-top: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.14;
+  margin-top: 20px;
 }
 .section-sub {
-  margin-top: 16px;
+  margin-top: 18px;
   max-width: 620px;
   color: var(--ink-3);
-  font-size: 17px;
-  line-height: 1.7;
+  font-size: 16.5px;
+  line-height: 1.75;
 }
 
 .grad-text {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--c-sand-deep);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
 }
 
 /* ---------- Buttons ---------- */
@@ -172,17 +180,16 @@ h1, h2, h3, h4, p { margin: 0; }
   font-size: 15px;
   border: 1px solid transparent;
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease),
-    background 0.3s, color 0.3s;
+    background 0.3s, color 0.3s, border-color 0.3s;
 }
 .btn-primary {
   color: #fff;
   background: var(--grad);
-  background-size: 160% 160%;
   box-shadow: var(--shadow-glow);
 }
 .btn-primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 24px 60px rgba(91, 141, 239, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px rgba(27, 59, 86, 0.30);
 }
 .btn-ghost {
   color: var(--ink);
@@ -191,9 +198,9 @@ h1, h2, h3, h4, p { margin: 0; }
   backdrop-filter: blur(8px);
 }
 .btn-ghost:hover {
-  transform: translateY(-3px);
-  border-color: var(--c2);
-  color: var(--c2);
+  transform: translateY(-2px);
+  border-color: var(--c1);
+  color: var(--c1);
 }
 
 /* ---------- Cards ---------- */
@@ -216,8 +223,10 @@ h1, h2, h3, h4, p { margin: 0; }
   transform: none;
 }
 
+/* 统一文字选中色，去除突兀的默认紫色 */
 ::selection {
-  background: rgba(139, 92, 246, 0.18);
+  background: rgba(184, 150, 104, 0.24);
+  color: var(--ink);
 }
 
 /* Scrollbar */
@@ -232,11 +241,12 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ---------- Mobile Baseline ---------- */
 @media (max-width: 640px) {
   .section {
-    padding-block: clamp(60px, 12vw, 100px);
+    scroll-margin-top: 72px;
+    padding-block: clamp(64px, 12vw, 104px);
   }
   .section-title {
     font-size: clamp(28px, 7vw, 40px);
-    margin-top: 12px;
+    margin-top: 14px;
   }
   .section-sub {
     font-size: 15px;

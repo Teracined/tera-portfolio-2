@@ -79,7 +79,8 @@ export default function Weather() {
     }
   }, [])
 
-  if (loading) return <span className="weather weather--loading" aria-label="加载天气中…" />
+  // 加载中不渲染任何 DOM，彻底消灭右上角空白胶囊闪烁
+  if (loading) return null
 
   if (!data) return null
 

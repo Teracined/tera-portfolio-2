@@ -208,7 +208,7 @@ export default function Projects() {
                         as={CardTag}
                         className={`project motion-card ${isActive && p.href ? 'project--link' : ''}`}
                         style={{ '--delay': `${i * 70}ms` }}
-                        glowColor="140, 192, 221"
+                        glowColor="127, 168, 196"
                         glowRadius={220}
                       >
                         <div className="project__media motion-media motion-parallax" style={{ background: p.accent }}>
@@ -241,7 +241,7 @@ export default function Projects() {
                                   key={t}
                                   as="span"
                                   className="project__tag"
-                                  glowColor="140, 192, 221"
+                                  glowColor="127, 168, 196"
                                   glowRadius={120}
                                 >
                                   {t}
@@ -283,7 +283,7 @@ export default function Projects() {
                               <GlowCard
                                 as="span"
                                 className="project__period project__period-card"
-                                glowColor="140, 192, 221"
+                                glowColor="127, 168, 196"
                                 glowRadius={120}
                               >
                                 {p.period}

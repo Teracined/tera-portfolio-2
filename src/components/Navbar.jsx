@@ -4,9 +4,15 @@ import Weather from './Weather'
 import { nav, profile } from '../data/content'
 import './Navbar.css'
 
+// 与 index.css 中 --nav-h 保持一致，用于判断深色区是否顶到顶栏底边
+const NAV_H = 78
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('hero')
+  // 深色顶栏的判定独立于 active：只有当 Contact 区真正顶到顶栏下方时才变暗，
+  // 避免 rootMargin 提前触发导致「暗色顶栏压在浅色区上」的断层
+  const [overDark, setOverDark] = useState(false)
 
   useEffect(() => {
     let rafId
@@ -49,7 +55,7 @@ export default function Navbar() {
           if (e.isIntersecting) setActive(e.target.id)
         })
       },
-      { rootMargin: '-45% 0px -50% 0px' }
+      { rootMargin: '-25% 0px -55% 0px' }
     )
     nav.forEach((n) => {
       const el = document.getElementById(n.id)
@@ -58,8 +64,34 @@ export default function Navbar() {
     return () => io.disconnect()
   }, [])
 
+  // 深色区判定：Contact 顶部越过顶栏底边时才算「顶栏压在深色区上」
+  useEffect(() => {
+    const contact = document.getElementById('contact')
+    if (!contact) return undefined
+    let rafId
+    const check = () => {
+      rafId = null
+      const top = contact.getBoundingClientRect().top
+      setOverDark(top <= NAV_H)
+    }
+    const onScroll = () => {
+      if (rafId) return
+      rafId = requestAnimationFrame(check)
+    }
+    check()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(rafId)
+    }
+  }, [])
+
   return (
-    <header className={`nav ${scrolled ? 'nav--solid' : ''}`}>
+    <header
+      className={`nav ${scrolled ? 'nav--solid' : ''} ${overDark ? 'nav--dark' : ''}`}
+    >
       <div className="nav__inner container">
         <a href="#hero" className="nav__logo">
           <span className="nav__logo-mark">
@@ -71,22 +103,25 @@ export default function Navbar() {
           </span>
         </a>
 
-        <nav className="nav__links">
+        <nav className="nav__links" aria-label="主导航">
           <Dock
             items={dockItems}
-            panelHeight={56}
-            baseItemSize={56}
-            magnification={74}
-            distance={180}
-            dockHeight={116}
+            panelHeight={44}
+            baseItemSize={44}
+            magnification={48}
+            distance={140}
           />
         </nav>
 
-        <Weather />
-
-        <a href="#contact" className="btn btn-primary nav__cta">
-          联系我
-        </a>
+        <div className="nav__right">
+          <Weather />
+          <a
+            href="#contact"
+            className={`btn btn-primary nav__cta ${active === 'contact' ? 'is-active' : ''}`}
+          >
+            联系我
+          </a>
+        </div>
       </div>
     </header>
   )

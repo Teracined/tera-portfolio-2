@@ -27,7 +27,7 @@ export default function Strengths() {
               key={s.title}
               className="strength motion-card"
               style={{ '--delay': `${(i % 3) * 80}ms` }}
-              glowColor="140, 192, 221"
+              glowColor="127, 168, 196"
               glowRadius={180}
             >
               <span className="strength__ico">
