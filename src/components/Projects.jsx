@@ -1,60 +1,46 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { projects, categories } from '../data/content'
-import GlowCard from './GlowCard'
 import Icon from './Icon'
 import GalleryModal from './GalleryModal'
 import CertificateModal from './CertificateModal'
+import { playTileTick, playTabSwitch, playConfirm } from '../utils/uiSound'
 import './Projects.css'
-
-function getRelativeOffset(index, activeIndex, total) {
-  if (total === 0) return 0
-  let offset = index - activeIndex
-
-  if (offset > total / 2) offset -= total
-  if (offset < -total / 2) offset += total
-
-  return offset
-}
-
-function getSlidePosition(offset) {
-  if (offset === 0) return 'active'
-  if (offset === -1) return 'prev'
-  if (offset === 1) return 'next'
-  if (offset < -1) return 'far-prev'
-  if (offset > 1) return 'far-next'
-  return 'hidden'
-}
 
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState(categories[0])
   const [activeIndex, setActiveIndex] = useState(0)
-  const [direction, setDirection] = useState('next')
   const [preview, setPreview] = useState(null)
   const [gallery, setGallery] = useState(null)
   const [certificate, setCertificate] = useState(null)
+  const swipeRef = useRef({ startX: 0, startY: 0 })
 
   const filteredProjects = useMemo(
     () => projects.filter((p) => p.category === activeCategory),
     [activeCategory]
   )
   const total = filteredProjects.length
+  const current = filteredProjects[activeIndex] || filteredProjects[0] || null
 
   const switchCategory = (cat) => {
     if (cat === activeCategory) return
+    playTabSwitch()
     setActiveCategory(cat)
     setActiveIndex(0)
-    setDirection('next')
   }
 
-  const goToProject = (index, nextDirection = 'next') => {
-    if (total === 0) return
-    setDirection(nextDirection)
-    setActiveIndex((index + total) % total)
-  }
+  const goToProject = useCallback(
+    (index) => {
+      if (total === 0) return
+      const nextIdx = (index + total) % total
+      if (nextIdx !== activeIndex) playTileTick()
+      setActiveIndex(nextIdx)
+    },
+    [total, activeIndex]
+  )
 
-  const goPrev = () => goToProject(activeIndex - 1, 'prev')
-  const goNext = () => goToProject(activeIndex + 1, 'next')
+  const goPrev = useCallback(() => goToProject(activeIndex - 1), [activeIndex, goToProject])
+  const goNext = useCallback(() => goToProject(activeIndex + 1), [activeIndex, goToProject])
 
   const closePreview = useCallback(() => setPreview(null), [])
   const closeGallery = useCallback(() => setGallery(null), [])
@@ -77,35 +63,7 @@ export default function Projects() {
     }
   }, [preview, gallery, certificate, closePreview, closeGallery, closeCertificate])
 
-  const handleSlideClick = (event, index, offset) => {
-    if (index === activeIndex) {
-      const p = filteredProjects[index]
-      if (p && p.video) {
-        event.preventDefault()
-        setPreview(p)
-      } else if (p && p.gallery) {
-        event.preventDefault()
-        event.stopPropagation()
-        setGallery(p)
-      } else if (p && p.href) {
-        window.open(p.href, '_blank', 'noreferrer')
-      }
-      return
-    }
-
-    event.preventDefault()
-    goToProject(index, offset < 0 ? 'prev' : 'next')
-  }
-
-  const handleSlideKeyDown = (event, index, offset) => {
-    if (index === activeIndex) return
-    if (event.key !== 'Enter' && event.key !== ' ') return
-
-    event.preventDefault()
-    goToProject(index, offset < 0 ? 'prev' : 'next')
-  }
-
-  const handleCarouselKeyDown = (event) => {
+  const handleStageKeyDown = (event) => {
     if (event.key === 'ArrowLeft') {
       event.preventDefault()
       goPrev()
@@ -116,9 +74,6 @@ export default function Projects() {
     }
   }
 
-  // Touch swipe for mobile
-  const swipeRef = useRef({ startX: 0, startY: 0 })
-
   const handleTouchStart = (e) => {
     swipeRef.current.startX = e.touches[0].clientX
     swipeRef.current.startY = e.touches[0].clientY
@@ -127,19 +82,80 @@ export default function Projects() {
   const handleTouchEnd = (e) => {
     const dx = e.changedTouches[0].clientX - swipeRef.current.startX
     const dy = e.changedTouches[0].clientY - swipeRef.current.startY
-    // Require 50px minimum horizontal swipe, more horizontal than vertical
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 48) {
       if (dx > 0) goPrev()
       else goNext()
     }
   }
 
+  const handlePrimaryAction = (project) => {
+    if (!project) return
+    playConfirm()
+    if (project.video) {
+      setPreview(project)
+    } else if (project.gallery) {
+      setGallery(project)
+    } else if (project.href) {
+      window.open(project.href, '_blank', 'noreferrer')
+    }
+  }
+
+  const getPrimaryLabel = (project) => {
+    if (!project) return ''
+    if (project.video) return '观看正片'
+    if (project.gallery) return '查看摄影作品'
+    if (project.href) return '前往观看'
+    return ''
+  }
+
+  const formatIdx = (n) => String(n).padStart(2, '0')
+
   return (
-    <section id="projects" className="section projects" data-motion-section>
-      <div className="container">
+    <section
+      id="projects"
+      className="section projects projects--fullbleed"
+      data-motion-section
+      role="region"
+      aria-label="精选作品 PS5 全屏展示台"
+      tabIndex={0}
+      onKeyDown={handleStageKeyDown}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* 整块板块级全幅动态背景层（100% 满宽铺满） */}
+      <div className="ps5-stage-bg" aria-hidden="true">
+        {filteredProjects.map((p, i) => {
+          const isCurrent = i === activeIndex
+          return (
+            <div
+              key={p.id}
+              className={`ps5-stage-bg__layer ${isCurrent ? 'is-active' : ''}`}
+              style={{ background: p.accent }}
+            >
+              <img
+                src={p.cover || `/work-${p.id}.jpg`}
+                alt=""
+                loading={i === 0 ? 'eager' : 'lazy'}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+              />
+            </div>
+          )
+        })}
+        <div className="ps5-stage-bg__scrim" />
+      </div>
+
+      {/* 上下边界暖沙金极细地平线光带 */}
+      <div className="projects__seam projects__seam--top" aria-hidden="true" />
+      <div className="projects__seam projects__seam--bottom" aria-hidden="true" />
+
+      <div className="container projects__content">
         <div className="section-display projects__display" aria-hidden="true">
           SELECTED WORK
         </div>
+
+        {/* 板块标题融入暗场影院氛围 */}
         <header className="projects__head motion-head">
           <div>
             <span className="eyebrow motion-copy">精选项目</span>
@@ -150,228 +166,183 @@ export default function Projects() {
           </p>
         </header>
 
-        <div className="projects__layout">
-          {/* 竖列分类选项卡 */}
-          <nav className="projects__tabs" aria-label="作品分类">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`projects__tab ${cat === activeCategory ? 'is-active' : ''}`}
-                onClick={() => switchCategory(cat)}
-                aria-pressed={cat === activeCategory}
-              >
-                <span className="projects__tab-text">{cat}</span>
-                <span className="projects__tab-indicator" aria-hidden="true" />
-              </button>
-            ))}
-          </nav>
-
-          <div
-            className="projects__carousel"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="精选作品轮播"
-            tabIndex={0}
-            onKeyDown={handleCarouselKeyDown}
-          >
-            <div className="projects__stage" data-direction={direction}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-            >
-              {filteredProjects.length === 0 ? (
-                <div className="projects__empty">该分类暂无作品</div>
-              ) : (
-                filteredProjects.map((p, i) => {
-                  const offset = getRelativeOffset(i, activeIndex, total)
-                  const position = getSlidePosition(offset)
-                  const isActive = position === 'active'
-                  const isSide = position === 'prev' || position === 'next'
-                  const isHidden = position === 'far-prev' || position === 'far-next' || position === 'hidden'
-                  const slideLabel = isActive ? '当前作品' : '切换到作品'
-                  const CardTag = 'article'
-
-                  return (
-                    <div
-                      key={p.id}
-                      className="projects__slide"
-                      data-pos={position}
-                      data-active={isActive ? 'true' : 'false'}
-                      role={isSide ? 'button' : undefined}
-                      tabIndex={isSide ? 0 : undefined}
-                      aria-label={isHidden ? undefined : `${slideLabel}：${p.title}`}
-                      aria-hidden={isHidden ? 'true' : undefined}
-                      onClick={(event) => handleSlideClick(event, i, offset)}
-                      onKeyDown={(event) => handleSlideKeyDown(event, i, offset)}
-                    >
-                      <GlowCard
-                        as={CardTag}
-                        className={`project motion-card ${isActive && p.href ? 'project--link' : ''}`}
-                        style={{ '--delay': `${i * 70}ms` }}
-                        glowColor="127, 168, 196"
-                        glowRadius={220}
-                      >
-                        <div className="project__media motion-media motion-parallax" style={{ background: p.accent }}>
-                          <img
-                            src={p.cover || `/work-${p.id}.jpg`}
-                            alt={p.title}
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none'
-                            }}
-                          />
-                          <span className="project__metric">{p.metric}</span>
-                          {p.href ? <span className="project__platform-badge" data-platform={p.platform || 'bilibili'}>{p.platform || 'Bilibili'}</span> : null}
-                          {p.video ? (
-                            <span className="project__platform-badge project__platform-badge--play">
-                              <span className="project__play-icon" aria-hidden="true">▶</span> 微电影
-                            </span>
-                          ) : null}
-                          <span className="project__index">0{i + 1}</span>
-                        </div>
-
-                        <div className="project__body">
-                          <div className="project__role">{p.role}</div>
-                          <h3 className="project__title">{p.title}</h3>
-                          <p className="project__desc">{p.desc}</p>
-                          <div className="project__foot">
-                            <div className="project__tags">
-                              {p.tags.map((t) => (
-                                <GlowCard
-                                  key={t}
-                                  as="span"
-                                  className="project__tag"
-                                  glowColor="127, 168, 196"
-                                  glowRadius={120}
-                                >
-                                  {t}
-                                </GlowCard>
-                              ))}
-                            </div>
-                            <div className="project__meta-group">
-                              {p.href ? (
-                                <span className="project__view-link">
-                                  前往观看 <Icon name="arrow" size={14} />
-                                </span>
-                              ) : null}
-                              {p.video ? (
-                                <span className="project__view-link project__view-link--play">
-                                  观看正片 <span aria-hidden="true">▶</span>
-                                </span>
-                              ) : null}
-                              {p.gallery ? (
-                                <span className="project__view-link project__view-link--gallery">
-                                  查看摄影作品 <Icon name="arrow" size={14} />
-                                </span>
-                              ) : null}
-                              {p.certificate ? (
-                                <button
-                                  type="button"
-                                  className="project__view-link project__view-link--cert"
-                                  onClick={(event) => {
-                                    event.preventDefault()
-                                    event.stopPropagation()
-                                    setCertificate(p)
-                                  }}
-                                  onKeyDown={(event) => event.stopPropagation()}
-                                  aria-label={`查看${p.title}获奖证书`}
-                                >
-                                  {p.certificateLabel || '证书查看'}
-                                  <Icon name="arrow" size={14} />
-                                </button>
-                              ) : null}
-                              <GlowCard
-                                as="span"
-                                className="project__period project__period-card"
-                                glowColor="127, 168, 196"
-                                glowRadius={120}
-                              >
-                                {p.period}
-                              </GlowCard>
-                            </div>
-                          </div>
-                        </div>
-
-                        <span className="project__cta" aria-hidden="true">
-                          <Icon name="arrow" size={18} />
-                        </span>
-                      </GlowCard>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-
-            {total > 1 && (
-              <div className="projects__dots" aria-label="选择作品">
-                {filteredProjects.map((p, i) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={`projects__dot ${i === activeIndex ? 'is-active' : ''}`}
-                    aria-label={`切换到作品：${p.title}`}
-                    aria-current={i === activeIndex ? 'true' : undefined}
-                    onClick={() => goToProject(i, i < activeIndex ? 'prev' : 'next')}
-                  />
-                ))}
-              </div>
-            )}
+        {/* PS5 控制区与底部详情（无外框盒子，直接悬浮于全幅银幕上） */}
+        <div className="ps5-stage-body">
+          {/* 顶部栏：作品分类切换 */}
+          <div className="ps5-showcase__topbar">
+            <nav className="ps5-tabs" aria-label="作品分类">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`ps5-tab ${cat === activeCategory ? 'is-active' : ''}`}
+                  onClick={() => switchCategory(cat)}
+                  aria-pressed={cat === activeCategory}
+                >
+                  {cat}
+                </button>
+              ))}
+            </nav>
           </div>
+
+          {/* PS5 横向缩略图轨 */}
+          <div className="ps5-rail" role="tablist" aria-label="作品缩略图列表">
+            {filteredProjects.map((p, i) => {
+              const isCurrent = i === activeIndex
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`ps5-tile ${isCurrent ? 'is-active' : ''}`}
+                  onClick={() => goToProject(i)}
+                  title={p.title}
+                >
+                  <span className="ps5-tile__media" style={{ background: p.accent }}>
+                    <img
+                      src={p.cover || `/work-${p.id}.jpg`}
+                      alt={p.title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                    <span className="ps5-tile__index">{formatIdx(i + 1)}</span>
+                  </span>
+                  <span className="ps5-tile__name">{p.title}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 左下角 PS5 作品详情与操作中枢 */}
+          {current ? (
+            <div key={current.id} className="ps5-hero">
+              <div className="ps5-hero__badges">
+                {current.metric ? (
+                  <span className="ps5-badge ps5-badge--metric">{current.metric}</span>
+                ) : null}
+                {current.platform ? (
+                  <span className="ps5-badge ps5-badge--platform">{current.platform}</span>
+                ) : current.video ? (
+                  <span className="ps5-badge ps5-badge--platform">微电影</span>
+                ) : null}
+                {current.period ? (
+                  <span className="ps5-badge ps5-badge--period">{current.period}</span>
+                ) : null}
+              </div>
+
+              <h3 className="ps5-hero__title">{current.title}</h3>
+              <p className="ps5-hero__role">{current.role}</p>
+              <p className="ps5-hero__desc">{current.desc}</p>
+
+              <div className="ps5-hero__actions">
+                {getPrimaryLabel(current) ? (
+                  <button
+                    type="button"
+                    className="ps5-btn ps5-btn--primary"
+                    onClick={() => handlePrimaryAction(current)}
+                  >
+                    {current.video ? (
+                      <span className="ps5-btn__play" aria-hidden="true">▶</span>
+                    ) : null}
+                    <span>{getPrimaryLabel(current)}</span>
+                    {!current.video ? <Icon name="arrow" size={15} /> : null}
+                  </button>
+                ) : null}
+
+                {current.certificate ? (
+                  <button
+                    type="button"
+                    className="ps5-btn ps5-btn--ghost"
+                    onClick={() => {
+                      playConfirm()
+                      setCertificate(current)
+                    }}
+                    aria-label={`查看${current.title}获奖证书`}
+                  >
+                    <span>{current.certificateLabel || '证书查看'}</span>
+                    <Icon name="arrow" size={14} />
+                  </button>
+                ) : null}
+              </div>
+
+              {current.tags?.length ? (
+                <div className="ps5-hero__tags">
+                  {current.tags.map((t) => (
+                    <span key={t} className="ps5-tag">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="projects__empty">该分类暂无作品</div>
+          )}
         </div>
       </div>
 
-      {preview ? createPortal(
-        <div
-          className="project-preview"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`预览：${preview.title}`}
-          onClick={closePreview}
-        >
-          <button
-            type="button"
-            className="project-preview__close"
-            aria-label="关闭预览"
-            onClick={closePreview}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-          <div className="project-preview__inner" onClick={(e) => e.stopPropagation()}>
-            <video
-              className="project-preview__video"
-              src={preview.video}
-              controls
-              autoPlay
-              playsInline
-              preload="metadata"
-            />
-            <div className="project-preview__meta">
-              <h3 className="project-preview__title">{preview.title}</h3>
-              <p className="project-preview__role">{preview.role}</p>
-            </div>
-          </div>
-        </div>,
-        document.body
-      ) : null}
+      {/* 保留原有三大弹窗：视频预览 / 摄影画廊 / 获奖证书 */}
+      {preview
+        ? createPortal(
+            <div
+              className="project-preview"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`预览：${preview.title}`}
+              onClick={closePreview}
+            >
+              <button
+                type="button"
+                className="project-preview__close"
+                aria-label="关闭预览"
+                onClick={closePreview}
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+              <div className="project-preview__inner" onClick={(e) => e.stopPropagation()}>
+                <video
+                  className="project-preview__video"
+                  src={preview.video}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="metadata"
+                />
+                <div className="project-preview__meta">
+                  <h3 className="project-preview__title">{preview.title}</h3>
+                  <p className="project-preview__role">{preview.role}</p>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
 
-      {gallery ? createPortal(
-        <GalleryModal
-          images={gallery.gallery}
-          title={gallery.title}
-          onClose={closeGallery}
-        />,
-        document.body
-      ) : null}
+      {gallery
+        ? createPortal(
+            <GalleryModal
+              images={gallery.gallery}
+              title={gallery.title}
+              onClose={closeGallery}
+            />,
+            document.body
+          )
+        : null}
 
-      {certificate ? createPortal(
-        <CertificateModal
-          src={certificate.certificate}
-          title={certificate.title}
-          subtitle={certificate.metric}
-          onClose={closeCertificate}
-        />,
-        document.body
-      ) : null}
+      {certificate
+        ? createPortal(
+            <CertificateModal
+              src={certificate.certificate}
+              title={certificate.title}
+              subtitle={certificate.metric}
+              onClose={closeCertificate}
+            />,
+            document.body
+          )
+        : null}
     </section>
   )
 }

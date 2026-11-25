@@ -3,8 +3,10 @@ import './MusicPlayer.css'
 
 const TARGET_VOL = 0.1
 const FADE_MS = 500
-const DISC_SIZE = 48
 const EDGE = 24
+
+// 圆钮尺寸随视口变化：小屏 40px，大屏 48px
+const discSize = () => (typeof window !== 'undefined' && window.innerWidth <= 600 ? 40 : 48)
 
 // 底部安全距离：小屏 Hero 信息条更高（约 190px），需按视口高度动态避让
 const safeBottom = () => {
@@ -14,10 +16,18 @@ const safeBottom = () => {
   return 128
 }
 
-const safeOrigin = () => ({
-  x: EDGE,
-  y: Math.max(EDGE, window.innerHeight - DISC_SIZE - safeBottom()),
-})
+// 小屏靠右下角，避开左侧正文流；大屏仍在左下角
+const safeOrigin = () => {
+  const size = discSize()
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1200
+  return {
+    x: vw <= 600 ? Math.max(EDGE, vw - size - EDGE) : EDGE,
+    y: Math.max(EDGE, window.innerHeight - size - safeBottom()),
+  }
+}
+
+// 播放器固定于左下/右下角；经过 PS5 全幅文字区时需自动让位到右下
+const AVOID_SELECTOR = '#projects'
 
 export default function MusicPlayer() {
   const audioRef = useRef(null)
@@ -54,14 +64,64 @@ export default function MusicPlayer() {
   // 视口变化时防止播放器越界
   useEffect(() => {
     const onResize = () => {
-      setPos((p) => ({
-        x: Math.min(Math.max(p.x, 0), Math.max(0, window.innerWidth - DISC_SIZE)),
-        y: Math.min(Math.max(p.y, 0), Math.max(0, window.innerHeight - DISC_SIZE)),
-      }))
+      setPos((p) => {
+        const size = discSize()
+        return {
+          x: Math.min(Math.max(p.x, 0), Math.max(0, window.innerWidth - size)),
+          y: Math.min(Math.max(p.y, 0), Math.max(0, window.innerHeight - size)),
+        }
+      })
       setExpanded(false)
     }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // PS5 全幅区左侧整片是正文，播放器进入该区时让位到右下角。
+  // 用 CSS 类驱动（MusicPlayer.css 中 .is-dodging），避免依赖 React state 时序。
+  useEffect(() => {
+    const el = dragRef.current
+    if (!el) return undefined
+
+    let zone = null
+    let observer = null
+    let timer = null
+
+    const onEnter = (isIn) => {
+      // 用户已手动拖拽过就不再自动干预位置
+      if (el.dataset.userPos === '1') return
+      el.classList.toggle('is-dodging', isIn)
+    }
+
+    const bind = () => {
+      // 注意：getElementById 不接受 CSS 选择器，此处必须用 querySelector
+      zone = document.querySelector(AVOID_SELECTOR)
+      if (!zone) return false
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0]
+          if (entry) onEnter(entry.isIntersecting)
+        },
+        { threshold: 0 }
+      )
+      observer.observe(zone)
+      return true
+    }
+
+    if (!bind()) {
+      timer = window.setInterval(() => {
+        if (bind() && timer) {
+          window.clearInterval(timer)
+          timer = null
+        }
+      }, 60)
+    }
+
+    return () => {
+      if (timer) window.clearInterval(timer)
+      if (observer) observer.disconnect()
+      el.classList.remove('is-dodging')
+    }
   }, [])
 
   const fade = useCallback((from, to, onDone) => {
@@ -103,10 +163,12 @@ export default function MusicPlayer() {
     }
   }, [playing, fade])
 
-  // 触屏/键盘：点击圆钮既切歌也展开面板；首次点击时先展开
+  // 点击圆钮：小屏（面板已隐藏）直接播放/暂停；
+  // 大屏触屏设备首次点击先展开面板，再点击才切歌
   const handleDiscClick = useCallback((e) => {
     e.stopPropagation()
-    if (!expanded && window.matchMedia('(hover: none)').matches) {
+    const isSmall = window.innerWidth <= 600
+    if (!isSmall && !expanded && window.matchMedia('(hover: none)').matches) {
       setExpanded(true)
       return
     }
@@ -122,6 +184,7 @@ export default function MusicPlayer() {
     // 点击按钮或唱片时不启动拖动
     if (e.target.closest('.mini-player__btn') || e.target.closest('.mini-player__disc')) return
     dragging.current = true
+    dragRef.current?.classList.add('is-dragging')
     const rect = dragRef.current.getBoundingClientRect()
     offset.current = {
       x: e.clientX - rect.left,
@@ -141,7 +204,13 @@ export default function MusicPlayer() {
         y: e.clientY - offset.current.y,
       })
     }
-    const onUp = () => { dragging.current = false }
+    const onUp = () => {
+      dragging.current = false
+      // 拖动结束后保持用户选择的位置：标记并移除让位类，避免被 CSS 拉回右下角
+      el.dataset.userPos = '1'
+      el.classList.remove('is-dragging')
+      el.classList.remove('is-dodging')
+    }
 
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
@@ -166,7 +235,12 @@ export default function MusicPlayer() {
         y: touch.clientY - offset.current.y,
       })
     }
-    const onTouchEnd = () => { dragging.current = false }
+    const onTouchEnd = () => {
+      dragging.current = false
+      elTouch.dataset.userPos = '1'
+      elTouch.classList.remove('is-dragging')
+      elTouch.classList.remove('is-dodging')
+    }
 
     elTouch.addEventListener('touchstart', onTouchStart, { passive: true })
     elTouch.addEventListener('touchmove', onTouchMove, { passive: true })

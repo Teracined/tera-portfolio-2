@@ -19,7 +19,17 @@
   -webkit-user-select: none;
   font-family: var(--font);
   transition: background 0.35s var(--ease), border-color 0.35s var(--ease),
-    box-shadow 0.35s var(--ease);
+    box-shadow 0.35s var(--ease), left 0.42s var(--ease);
+}
+
+/* 进入 PS5 全幅作品区：左侧整片是正文，让位到右下角。
+   内联 left 由 React 控制为默认值，此处用更高特异性覆盖。 */
+.mini-player.is-dodging:not(.is-dragging) {
+  left: auto !important;
+  right: 24px;
+}
+.mini-player.is-dodging:not(.is-dragging).is-expanded {
+  right: 24px;
 }
 
 .mini-player.is-expanded {
@@ -219,10 +229,35 @@
 
 /* ---------- 小屏适配 ---------- */
 @media (max-width: 600px) {
-  .mini-player__title { font-size: 12.5px; }
-  .mini-player__sub { display: none; }
-  .mini-player.is-expanded { padding: 5px 11px 5px 5px; gap: 9px; }
-  .mini-player.is-expanded .mini-player__panel { max-width: 180px; }
+  /* 小屏空间紧张：圆钮缩到 40px、去掉容器留白与面板，点击直接播放/暂停 */
+  .mini-player,
+  .mini-player.is-expanded {
+    flex-direction: row-reverse;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .mini-player .mini-player__panel {
+    display: none;
+  }
+
+  .mini-player__disc {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mini-player:not(.is-expanded) {
+    opacity: 0.82;
+  }
+  .mini-player:hover,
+  .mini-player:focus-within {
+    opacity: 1;
+  }
 }
 
 /* 触屏设备无 hover，聚焦即展开 */

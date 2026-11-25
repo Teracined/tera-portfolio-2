@@ -64,15 +64,24 @@ export default function Navbar() {
     return () => io.disconnect()
   }, [])
 
-  // 深色区判定：Contact 顶部越过顶栏底边时才算「顶栏压在深色区上」
+  // 深色区判定：Projects（全幅暗场）或 Contact 顶到顶栏底边时切暗色顶栏。
+  // 用实际几何位置而非 IntersectionObserver 的 active 状态，避免 rootMargin 提前触发
+  // 导致「暗色顶栏压在浅色区上」的断层。
   useEffect(() => {
-    const contact = document.getElementById('contact')
-    if (!contact) return undefined
+    const zones = ['projects', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean)
+    if (!zones.length) return undefined
+
     let rafId
     const check = () => {
       rafId = null
-      const top = contact.getBoundingClientRect().top
-      setOverDark(top <= NAV_H)
+      const hit = zones.some((el) => {
+        const { top, bottom } = el.getBoundingClientRect()
+        // 顶栏区间被该深色区覆盖
+        return top <= NAV_H && bottom > 0
+      })
+      setOverDark(hit)
     }
     const onScroll = () => {
       if (rafId) return

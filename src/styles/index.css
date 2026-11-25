@@ -42,12 +42,14 @@
   --radius-lg: 24px;
   --nav-h: 78px;
 
-  /* 5. 字体体系 — 衬线大标题 / 无衬线正文 / 等宽场记编号 */
-  --font-display: "Playfair Display", "Songti SC", "Noto Serif SC", Georgia, serif;
+  /* 5. 字体体系 — 衬线大标题 / 无衬线正文 / 等宽场记编号
+     Noto Serif SC / Noto Sans SC 需排在系统字体之前，
+     否则 Mac 会先命中 Songti SC、Windows 会先命中微软雅黑 */
+  --font-display: "Playfair Display", "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, monospace;
 
-  --font: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei",
-    -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font: "Inter", "Noto Sans SC", "PingFang SC", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
