@@ -4,6 +4,7 @@ import { projects, categories } from '../data/content'
 import Icon from './Icon'
 import GalleryModal from './GalleryModal'
 import CertificateModal from './CertificateModal'
+import DramaShowcaseModal from './DramaShowcaseModal'
 import { playTileTick, playTabSwitch, playConfirm } from '../utils/uiSound'
 import './Projects.css'
 
@@ -13,6 +14,7 @@ export default function Projects() {
   const [preview, setPreview] = useState(null)
   const [gallery, setGallery] = useState(null)
   const [certificate, setCertificate] = useState(null)
+  const [dramaCollection, setDramaCollection] = useState(null)
   const swipeRef = useRef({ startX: 0, startY: 0 })
 
   const filteredProjects = useMemo(
@@ -21,6 +23,26 @@ export default function Projects() {
   )
   const total = filteredProjects.length
   const current = filteredProjects[activeIndex] || filteredProjects[0] || null
+
+  // 统一取出可用于斜切海报墙 / 4 竖条拼贴的图源：
+  // 短剧合集用 episodes[].poster，海报矩阵用 gallery[{src,title,genre}]
+  const getWallPosters = (project) => {
+    if (!project) return []
+    if (project.episodes?.length) {
+      return project.episodes
+        .map((ep) => ({ key: ep.id, src: ep.poster }))
+        .filter((item) => item.src)
+    }
+    if (project.galleryLayout === 'poster' && project.gallery?.length) {
+      return project.gallery
+        .map((item, idx) => ({
+          key: `${project.id}-${idx}`,
+          src: typeof item === 'string' ? item : item.src,
+        }))
+        .filter((item) => item.src)
+    }
+    return []
+  }
 
   const switchCategory = (cat) => {
     if (cat === activeCategory) return
@@ -45,6 +67,7 @@ export default function Projects() {
   const closePreview = useCallback(() => setPreview(null), [])
   const closeGallery = useCallback(() => setGallery(null), [])
   const closeCertificate = useCallback(() => setCertificate(null), [])
+  const closeDramaCollection = useCallback(() => setDramaCollection(null), [])
 
   useEffect(() => {
     if (!preview && !gallery && !certificate) return
@@ -91,7 +114,9 @@ export default function Projects() {
   const handlePrimaryAction = (project) => {
     if (!project) return
     playConfirm()
-    if (project.video) {
+    if (project.episodes?.length) {
+      setDramaCollection(project)
+    } else if (project.video) {
       setPreview(project)
     } else if (project.gallery) {
       setGallery(project)
@@ -102,8 +127,11 @@ export default function Projects() {
 
   const getPrimaryLabel = (project) => {
     if (!project) return ''
+    if (project.episodes?.length) return '进入短剧放映室'
     if (project.video) return '观看正片'
-    if (project.gallery) return '查看摄影作品'
+    if (project.gallery) {
+      return project.galleryLayout === 'poster' ? '进入海报展厅' : '查看摄影作品'
+    }
     if (project.href) return '前往观看'
     return ''
   }
@@ -126,20 +154,39 @@ export default function Projects() {
       <div className="ps5-stage-bg" aria-hidden="true">
         {filteredProjects.map((p, i) => {
           const isCurrent = i === activeIndex
+          const wallPosters = getWallPosters(p)
           return (
             <div
               key={p.id}
               className={`ps5-stage-bg__layer ${isCurrent ? 'is-active' : ''}`}
               style={{ background: p.accent }}
             >
-              <img
-                src={p.cover || `/work-${p.id}.jpg`}
-                alt=""
-                loading={i === 0 ? 'eager' : 'lazy'}
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none'
-                }}
-              />
+              {wallPosters.length > 0 ? (
+                <div className="ps5-collage-wall">
+                  {wallPosters.slice(0, 8).map((item) => (
+                    <div key={item.key} className="ps5-collage-wall__item">
+                      <img
+                        src={item.src}
+                        alt=""
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none'
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <img
+                  src={p.cover || `/work-${p.id}.jpg`}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  style={p.coverPosition ? { objectPosition: p.coverPosition } : undefined}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none'
+                  }}
+                />
+              )}
             </div>
           )
         })}
@@ -189,6 +236,7 @@ export default function Projects() {
           <div className="ps5-rail" role="tablist" aria-label="作品缩略图列表">
             {filteredProjects.map((p, i) => {
               const isCurrent = i === activeIndex
+              const wallPosters = getWallPosters(p)
               return (
                 <button
                   key={p.id}
@@ -200,14 +248,31 @@ export default function Projects() {
                   title={p.title}
                 >
                   <span className="ps5-tile__media" style={{ background: p.accent }}>
-                    <img
-                      src={p.cover || `/work-${p.id}.jpg`}
-                      alt={p.title}
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none'
-                      }}
-                    />
+                    {wallPosters.length > 0 ? (
+                      <span className="ps5-tile__collage">
+                        {wallPosters.slice(0, 4).map((item) => (
+                          <img
+                            key={item.key}
+                            src={item.src}
+                            alt=""
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none'
+                            }}
+                          />
+                        ))}
+                      </span>
+                    ) : (
+                      <img
+                        src={p.cover || `/work-${p.id}.jpg`}
+                        alt={p.title}
+                        loading="lazy"
+                        style={p.coverPosition ? { objectPosition: p.coverPosition } : undefined}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none'
+                        }}
+                      />
+                    )}
                     <span className="ps5-tile__index">{formatIdx(i + 1)}</span>
                   </span>
                   <span className="ps5-tile__name">{p.title}</span>
@@ -326,6 +391,7 @@ export default function Projects() {
             <GalleryModal
               images={gallery.gallery}
               title={gallery.title}
+              layout={gallery.galleryLayout || 'photo'}
               onClose={closeGallery}
             />,
             document.body
@@ -339,6 +405,17 @@ export default function Projects() {
               title={certificate.title}
               subtitle={certificate.metric}
               onClose={closeCertificate}
+            />,
+            document.body
+          )
+        : null}
+
+      {dramaCollection
+        ? createPortal(
+            <DramaShowcaseModal
+              title={dramaCollection.title}
+              episodes={dramaCollection.episodes}
+              onClose={closeDramaCollection}
             />,
             document.body
           )

@@ -1,4 +1,5 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
+import { playTileTick } from '../utils/uiSound'
 import './GalleryModal.css'
 
 function GalleryImg({ url, alt, shouldLoad }) {
@@ -45,8 +46,25 @@ function GalleryImg({ url, alt, shouldLoad }) {
   )
 }
 
-export default function GalleryModal({ images, title, onClose }) {
+export default function GalleryModal({ images, title, layout = 'photo', onClose }) {
   const [lightboxIndex, setLightboxIndex] = useState(null)
+
+  // 归一化：兼容旧版 string[]（摄影画廊）与新版 { src, title, genre }[]（海报矩阵）
+  const normalizedImages = useMemo(
+    () =>
+      images.map((item, idx) =>
+        typeof item === 'string'
+          ? { src: item, title: `作品 ${idx + 1}`, genre: '' }
+          : {
+              src: item.src,
+              title: item.title || `海报 ${idx + 1}`,
+              genre: item.genre || '',
+            }
+      ),
+    [images]
+  )
+  const isPosterMode = layout === 'poster'
+
   // 首屏前 8 张直接进入可见集合，不必等 IntersectionObserver 回调
   const [visibleSet, setVisibleSet] = useState(
     () => new Set(images.map((_, i) => i).slice(0, 8))
@@ -56,23 +74,32 @@ export default function GalleryModal({ images, title, onClose }) {
   const observerRef = useRef(null)
   const rafIdRef = useRef(null)
 
-  const openLightbox = (i) => setLightboxIndex(i)
+  const openLightbox = (i) => {
+    playTileTick()
+    setLightboxIndex(i)
+  }
   const closeLightbox = useCallback(() => setLightboxIndex(null), [])
 
-  const goPrev = () => setLightboxIndex((i) => (i > 0 ? i - 1 : images.length - 1))
-  const goNext = () => setLightboxIndex((i) => (i < images.length - 1 ? i + 1 : 0))
+  const goPrev = () => {
+    playTileTick()
+    setLightboxIndex((i) => (i > 0 ? i - 1 : normalizedImages.length - 1))
+  }
+  const goNext = () => {
+    playTileTick()
+    setLightboxIndex((i) => (i < normalizedImages.length - 1 ? i + 1 : 0))
+  }
 
   // 灯箱切换时预热相邻图片，避免翻页出现空白
   useEffect(() => {
     if (lightboxIndex === null) return
     const preload = (i) => {
-      if (i < 0 || i >= images.length) return
+      if (i < 0 || i >= normalizedImages.length) return
       const im = new Image()
-      im.src = images[i]
+      im.src = normalizedImages[i].src
     }
     preload(lightboxIndex + 1)
     preload(lightboxIndex - 1)
-  }, [lightboxIndex, images])
+  }, [lightboxIndex, normalizedImages])
 
   // Shared IntersectionObserver — batched with rAF
   useEffect(() => {
@@ -150,19 +177,31 @@ export default function GalleryModal({ images, title, onClose }) {
     }
   }, [onClose, closeLightbox, lightboxIndex])
 
+  const activeItem = lightboxIndex !== null ? normalizedImages[lightboxIndex] : null
+
   return (
-    <div className="gallery-overlay" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div
+      className={`gallery-overlay ${isPosterMode ? 'gallery-overlay--poster' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onClose}
+    >
       <button type="button" className="gallery-close" aria-label="关闭图库" onClick={onClose}>
         <span aria-hidden="true">×</span>
       </button>
 
       <div className="gallery-header">
         <h3 className="gallery-title">{title}</h3>
-        <span className="gallery-count">{images.length} 张照片</span>
+        <span className="gallery-count">
+          {isPosterMode
+            ? `${normalizedImages.length} 张 9:16 商业主视觉 · 点击可全屏细看`
+            : `${normalizedImages.length} 张照片`}
+        </span>
       </div>
 
       <div ref={gridRef} className="gallery-grid" onClick={(e) => e.stopPropagation()}>
-        {images.map((url, i) => (
+        {normalizedImages.map((item, i) => (
           <button
             key={i}
             ref={(el) => setItemRef(el, i)}
@@ -170,14 +209,21 @@ export default function GalleryModal({ images, title, onClose }) {
             className="gallery-item"
             data-gallery-idx={i}
             onClick={() => openLightbox(i)}
-            aria-label={`查看照片 ${i + 1}`}
+            aria-label={isPosterMode ? `查看海报：${item.title}` : `查看照片 ${i + 1}`}
           >
-            <GalleryImg url={url} alt={`摄影作品 ${i + 1}`} shouldLoad={visibleSet.has(i)} />
+            <GalleryImg
+              url={item.src}
+              alt={item.title}
+              shouldLoad={visibleSet.has(i)}
+            />
+            {isPosterMode && item.genre ? (
+              <span className="gallery-poster-genre">{item.genre}</span>
+            ) : null}
           </button>
         ))}
       </div>
 
-      {lightboxIndex !== null && (
+      {lightboxIndex !== null && activeItem && (
         <div className="gallery-lightbox" onClick={(e) => { e.stopPropagation(); closeLightbox(); }}>
           <button type="button" className="gallery-lb-close" aria-label="关闭" onClick={closeLightbox}>
             <span aria-hidden="true">×</span>
@@ -188,11 +234,23 @@ export default function GalleryModal({ images, title, onClose }) {
           <button type="button" className="gallery-lb-nav gallery-lb-next" aria-label="下一张" onClick={(e) => { e.stopPropagation(); goNext() }}>
             ›
           </button>
-          <div className="gallery-lb-counter">{lightboxIndex + 1} / {images.length}</div>
+
+          {isPosterMode ? (
+            <div className="gallery-lb-caption">
+              {activeItem.genre ? (
+                <span className="gallery-lb-genre">{activeItem.genre}</span>
+              ) : null}
+              <span className="gallery-lb-title">{activeItem.title}</span>
+            </div>
+          ) : null}
+
+          <div className="gallery-lb-counter">
+            {lightboxIndex + 1} / {normalizedImages.length}
+          </div>
           <img
             className="gallery-lb-image"
-            src={images[lightboxIndex]}
-            alt={`摄影作品 ${lightboxIndex + 1}`}
+            src={activeItem.src}
+            alt={activeItem.title}
             decoding="async"
             onClick={(e) => e.stopPropagation()}
             onError={(e) => {
