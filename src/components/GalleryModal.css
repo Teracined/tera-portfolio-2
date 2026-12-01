@@ -2,11 +2,12 @@
 .gallery-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  /* 高于固定顶栏（z-index: 50）与短剧放映室（1050），确保标题不被透叠 */
+  z-index: 1100;
   background:
     radial-gradient(ellipse 70% 50% at 15% 10%, rgba(35, 78, 112, 0.28), transparent 58%),
     radial-gradient(ellipse 60% 45% at 85% 88%, rgba(184, 150, 104, 0.13), transparent 55%),
-    rgba(10, 14, 22, 0.94);
+    rgba(10, 14, 22, 0.985);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -160,7 +161,8 @@
 .gallery-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  /* 必须高于 .gallery-overlay（1100），否则灯箱会被自身遮罩盖住 */
+  z-index: 1200;
   background: rgba(0, 0, 0, 0.95);
   display: flex;
   align-items: center;
@@ -246,9 +248,9 @@
    ============================================================ */
 .gallery-overlay--poster {
   background:
-    radial-gradient(60% 50% at 20% 10%, rgba(184, 150, 104, 0.1), transparent 55%),
-    radial-gradient(50% 45% at 85% 90%, rgba(35, 78, 112, 0.18), transparent 55%),
-    rgba(7, 11, 19, 0.96);
+    radial-gradient(60% 50% at 20% 10%, rgba(184, 150, 104, 0.08), transparent 55%),
+    radial-gradient(50% 45% at 85% 90%, rgba(35, 78, 112, 0.16), transparent 55%),
+    rgba(7, 11, 19, 0.99);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }

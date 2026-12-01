@@ -64,22 +64,21 @@ export default function Navbar() {
     return () => io.disconnect()
   }, [])
 
-  // 深色区判定：Projects（全幅暗场）或 Contact 顶到顶栏底边时切暗色顶栏。
-  // 用实际几何位置而非 IntersectionObserver 的 active 状态，避免 rootMargin 提前触发
-  // 导致「暗色顶栏压在浅色区上」的断层。
+  // 深色区判定：以顶栏中心线（y = 40px）为准，判断该点是否落在深色板块内。
+  // 用中心线而非边缘，可让三组胶囊与 Logo 在同一点切换，避免「半白半黑」的灰态。
+  // 深色板块包括 #projects（全幅暗场）与 .contact-card（悬浮暗黑名片盒）。
   useEffect(() => {
-    const zones = ['projects', 'contact']
-      .map((id) => document.getElementById(id))
-      .filter(Boolean)
-    if (!zones.length) return undefined
-
     let rafId
     const check = () => {
       rafId = null
-      const hit = zones.some((el) => {
-        const { top, bottom } = el.getBoundingClientRect()
-        // 顶栏区间被该深色区覆盖
-        return top <= NAV_H && bottom > 0
+      const probeY = NAV_H / 2 // 顶栏垂直中心
+      const darkEls = [
+        document.getElementById('projects'),
+        document.querySelector('.contact-card'),
+      ].filter(Boolean)
+      const hit = darkEls.some((el) => {
+        const r = el.getBoundingClientRect()
+        return r.top <= probeY && r.bottom >= probeY
       })
       setOverDark(hit)
     }

@@ -176,6 +176,26 @@ export default function Projects() {
                     </div>
                   ))}
                 </div>
+              ) : p.backdropVideo ? (
+                /* 仅在当前选中且未打开正片弹窗时播放，避免双视频并发解码 */
+                isCurrent && !preview ? (
+                  <video
+                    className="ps5-stage-bg__video"
+                    src={p.backdropVideo}
+                    poster={p.cover || undefined}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                  />
+                ) : p.cover ? (
+                  <img
+                    src={p.cover}
+                    alt=""
+                    style={p.coverPosition ? { objectPosition: p.coverPosition } : undefined}
+                  />
+                ) : null
               ) : (
                 <img
                   src={p.cover || `/work-${p.id}.jpg`}
@@ -262,6 +282,15 @@ export default function Projects() {
                           />
                         ))}
                       </span>
+                    ) : !p.cover && p.video ? (
+                      /* 无静态封面时用视频第 2 秒画面作为缩略图，零额外图片 */
+                      <video
+                        className="ps5-tile__video-thumb"
+                        src={`${p.video}#t=2`}
+                        muted
+                        playsInline
+                        preload="metadata"
+                      />
                     ) : (
                       <img
                         src={p.cover || `/work-${p.id}.jpg`}
@@ -371,14 +400,44 @@ export default function Projects() {
                 <video
                   className="project-preview__video"
                   src={preview.video}
+                  poster={preview.cover || undefined}
                   controls
                   autoPlay
                   playsInline
                   preload="metadata"
                 />
                 <div className="project-preview__meta">
-                  <h3 className="project-preview__title">{preview.title}</h3>
-                  <p className="project-preview__role">{preview.role}</p>
+                  <div className="project-preview__head">
+                    <div>
+                      <h3 className="project-preview__title">{preview.title}</h3>
+                      <p className="project-preview__role">{preview.role}</p>
+                    </div>
+                    {preview.period ? (
+                      <span className="project-preview__period">{preview.period}</span>
+                    ) : null}
+                  </div>
+
+                  {preview.breakdown ? (
+                    <div className="project-preview__breakdown">
+                      <p className="project-preview__pipeline">
+                        <strong>技术路线：</strong>
+                        {preview.breakdown.pipeline}
+                      </p>
+                      {preview.breakdown.transitions?.length ? (
+                        <div className="project-preview__transitions">
+                          {preview.breakdown.transitions.map((t) => (
+                            <div key={t.no} className="project-preview__tr">
+                              <span className="project-preview__tr-no">{t.no}</span>
+                              <div>
+                                <strong>{t.name}</strong>
+                                <em>{t.note}</em>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </div>,

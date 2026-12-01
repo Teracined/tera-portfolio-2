@@ -655,3 +655,111 @@
     transform: rotateZ(-4deg) scale(1.02);
   }
 }
+
+/* ============================================================
+   PS5 16:9 静音动态视频背景 & 缩略图视频首帧
+   ============================================================ */
+.ps5-stage-bg__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.ps5-tile__video-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+/* ============================================================
+   16:9 视频预览弹窗 · 导演工艺拆解底栏
+   ============================================================ */
+.project-preview__video {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.project-preview__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.project-preview__period {
+  font-size: 12.5px;
+  color: var(--c-sand, #b89668);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(184, 150, 104, 0.14);
+  border: 1px solid rgba(184, 150, 104, 0.34);
+}
+
+.project-preview__breakdown {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.project-preview__pipeline {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.project-preview__pipeline strong {
+  color: var(--c-sand, #b89668);
+  font-weight: 700;
+}
+
+.project-preview__transitions {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.project-preview__tr {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.project-preview__tr-no {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-sand, #b89668);
+  margin-top: 2px;
+}
+
+.project-preview__tr strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.project-preview__tr em {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 2px;
+}
+
+@media (max-width: 760px) {
+  .project-preview__transitions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

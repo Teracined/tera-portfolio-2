@@ -153,6 +153,28 @@ export const projects = [
     ],
   },
   {
+    id: 'chaoping-liangan',
+    category: 'AI创作',
+    title: '《潮平两岸，十七分钟》',
+    role: '全流程独立制作 · 脚本 / 分镜 / AIGC 历史重构 / 实拍剪辑',
+    period: '中国铁路广州局 × 南方都市报 · 01:03',
+    metric: '轨道上的大湾区参赛作品',
+    desc: '以"虎门—广州南 17 分钟通勤"为切口，采用 AIGC 历史场景重构 + 现代高铁实拍混合工作流，在 60 秒内通过 4 组无缝转场，浓缩东莞虎门至广州南的百年交通变迁与大湾区"一城化"图景。',
+    tags: ['AIGC × 实拍', '城市文旅宣传', '高密度转场', '全流程独立制作'],
+    accent: 'linear-gradient(135deg, #0d1b2a 0%, #1d3557 55%, #b89668 100%)',
+    platform: 'AIGC × 实拍',
+    video: 'https://img.teracined.cc.cd/gtuc/chaoping-liangan-17min.mp4',
+    backdropVideo: 'https://img.teracined.cc.cd/gtuc/chaoping-liangan-17min.mp4',
+    breakdown: {
+      pipeline: '前 50s AIGC 历史场景与水下 64m 隧道重构 → 后 10s 复兴号进站实拍落地',
+      transitions: [
+        { no: '01', name: '车窗叠化', note: '高铁车窗无缝过渡珠江水面' },
+        { no: '02', name: '烟雾遮罩', note: '蒸汽烟雾带出铁桥与绿皮车厢' },
+        { no: '03', name: '空间粒子置换', note: '光效粒子演变为复兴号' },
+        { no: '04', name: '纵深潜入运镜', note: '虎门大桥直潜狮子洋水下 64m 隧道' },
+      ],
+    },
+  },  {
     id: 'anime',
     category: 'AI创作',
     title: 'AI 动漫二创爆款',

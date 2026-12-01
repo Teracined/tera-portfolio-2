@@ -112,3 +112,23 @@
   color: #fff;
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* ---------- 实心态 + 深色区叠加时，确保暗色玻璃样式优先 ----------
+   .nav--solid 与 .nav--dark 同时存在时，需让暗色版本压过浅色实心态 */
+.nav.nav--solid.nav--dark .dock-panel {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.nav.nav--solid.nav--dark .dock-item {
+  color: rgba(255, 255, 255, 0.82);
+}
+.nav.nav--solid.nav--dark .dock-item:hover,
+.nav.nav--solid.nav--dark .dock-item:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+.nav.nav--solid.nav--dark .dock-item.is-active {
+  color: #ffffff;
+  background: var(--grad);
+}

@@ -189,7 +189,7 @@ export function usePremiumMotion() {
           defaults: { ease: 'power3.out' },
           scrollTrigger: {
             trigger: section,
-            start: 'top 72%',
+            start: 'top 90%',
             once: true,
           },
         })

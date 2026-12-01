@@ -82,3 +82,16 @@
 .nav.nav--dark .weather__desc {
   color: rgba(255, 255, 255, 0.68);
 }
+
+/* ---------- 实心态 + 深色区叠加时的暗色优先级 ---------- */
+.nav.nav--solid.nav--dark .weather {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.nav.nav--solid.nav--dark .weather__temp {
+  color: #ffffff;
+}
+.nav.nav--solid.nav--dark .weather__desc {
+  color: rgba(255, 255, 255, 0.68);
+}
