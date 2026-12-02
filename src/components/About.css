@@ -282,3 +282,112 @@ a.about__contact:hover,
   .about__photo { aspect-ratio: 3 / 4; }
   .about__stat-num { font-size: 32px; }
 }
+
+/* ---------- 方案 A：底部通栏无框杂志履历带 ---------- */
+.about__exp-strip {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(56px, 6vw, 84px);
+  padding-top: clamp(32px, 3.8vw, 48px);
+  border-top: 1px solid var(--line-strong, rgba(16, 27, 36, 0.14));
+}
+
+.about__exp-row {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+
+.about__exp-label {
+  display: inline-block;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--c-sand, #b89668);
+}
+
+.about__exp-company {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 700;
+  color: var(--ink, #101b24);
+  line-height: 1.25;
+}
+
+.about__exp-meta {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--c1, #234e70);
+}
+
+.about__exp-meta em {
+  font-style: normal;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3, #5b7080);
+}
+
+.about__exp-points {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--ink-2, #334857);
+  max-width: 66ch;
+}
+
+.about__exp-points li::marker {
+  color: var(--c-sand, #b89668);
+}
+
+.about__exp-platforms {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-3, #5b7080);
+}
+
+.about__exp-platforms span {
+  display: inline-block;
+  margin-right: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink, #101b24);
+}
+
+@media (max-width: 1080px) {
+  .about__exp-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* 窄屏名片文字适配：避免职位在窄肖像上挤成多行 */
+@media (max-width: 640px) {
+  .about__namecard {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .about__name {
+    font-size: 20px;
+  }
+  .about__role {
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    opacity: 0.85;
+  }
+}

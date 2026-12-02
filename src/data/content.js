@@ -3,13 +3,13 @@
 export const profile = {
   penName: '梁杰华',
   realName: '梁杰华',
-  role: '内容创作者',
-  roleEn: 'Content Creator',
-  tagline: '用 AI 重塑视觉叙事',
+  role: '视频剪辑 · AI视频制作',
+  roleEn: 'Video Editor · AI Video Producer',
+  tagline: '用 AI 影视管线重塑视觉叙事',
   heroLead:
-    '内容创作者 · 视频剪辑与 AI 视觉创作。从脚本创意、分镜设计到剪辑包装，独立打造现象级爆款内容。',
+    '视频剪辑 · AI视频制作。深耕 AIGC 影视管线规模化交付、Agent 分镜工作流、虚实融合宣传片与爆款影视后期包装。',
   intro:
-    '广播电视学本科在读，深耕短视频内容创作与 AI 视觉工作流。擅长捕捉热点、设计分镜，并将 Image2、Nano Banana、Seedance 等 AI 工具融入创作，突破传统剪辑的素材限制，让创意真正落地为高传播力的画面。',
+    '东莞理工学院广播电视学本科，专注 AI 视频制作与影视后期剪辑。熟悉 Seedance 2.5、Image2.6、Nano Banana、Suno 及 Agent 批量分镜工作流，兼具约 100 个海外商业 AI 视频项目实战与自媒体双端 85 万+ 爆款操盘经验，并能自研网页提效工具保障高频稳定出片。',
   location: '广东 · 东莞',
   phone: '15220429089',
   email: '2389088187@qq.com',
@@ -24,17 +24,32 @@ export const profile = {
 
 // Hero 底部信息条（参照旅行网站的筛选条样式）
 export const heroFacts = [
-  { label: '学校 · School', value: '东莞理工学院', sub: '广播电视学 · 本科在读' },
-  { label: '方向 · Focus', value: '视频剪辑', sub: 'AI 视觉创作 / 内容创作' },
-  { label: '全网播放 · Reach', value: '85 万+', sub: '现象级爆款作品' },
-  { label: '所在地 · Based in', value: '广东 · 东莞', sub: '可面试 / 远程合作' },
+  { label: '方向 · Focus', value: 'AI视频制作', sub: '视频剪辑 / AIGC 影视管线' },
+  { label: '商业交付 · Delivery', value: '约 100 项目', sub: '32+ 部上线海外主流平台' },
+  { label: '全网播放 · Reach', value: '85 万+', sub: 'B 站 43 万+ / 抖音 42 万+' },
+  { label: '背景 · Background', value: '东莞理工学院', sub: '广播电视学 · 广东东莞' },
 ]
 
 export const stats = [
-  { value: '85', suffix: '万+', label: '全网累计播放' },
-  { value: '43', suffix: '万+', label: '哔哩哔哩单作品' },
-  { value: '42', suffix: '万+', label: '抖音单作品' },
-  { value: '10', suffix: '人', label: '剧组统筹规模' },
+  { value: '100', suffix: '个', label: '参与商业 AI 视频项目' },
+  { value: '32', suffix: '部+', label: '上线海外主流内容平台' },
+  { value: '85', suffix: '万+', label: '自媒体双端爆款播放' },
+  { value: '10', suffix: '人', label: '剧组现场统筹规模' },
+]
+
+// 「关于我」底部商业实习履历
+export const experience = [
+  {
+    company: '广州衡卓文化传媒有限公司',
+    role: 'AI 短剧制作师（实习）',
+    period: '2026.07 – 2026.11',
+    platforms: ['YouTube', 'PineDrama', 'ReelShort', 'DramaBox', 'ShortMax'],
+    highlights: [
+      '负责 9:16 海外 AI 短剧全流程制作，累计参与约 100 个短剧项目（直接交付 31 个项目目录），32+ 部已上线发行。',
+      '结合 Agent 工作流与 Seedance 2.5 完成剧本拆解、中英双语口型分镜提示词编写、多角色资产一致性维护及写实海报设计。',
+      '独立开发分镜拆分与一键复制网页提效工具，显著缩短批量制作与复核耗时。',
+    ],
+  },
 ]
 
 export const categories = ['AI创作', '剪辑创作', '内容创作', '摄影创作']
@@ -181,8 +196,8 @@ export const projects = [
     role: '独立主创 · 脚本 / 分镜 / AI 视觉',
     period: '哔哩哔哩 · 抖音',
     metric: '双端 85 万+ 播放',
-    desc: '敏锐捕捉现象级动漫最新话热点，整合 Image2 与 Nano Banana 精准生成高质量角色关键帧，再以 Seedance 产出连贯视觉动效，攻克传统剪辑的素材限制。',
-    tags: ['Image2', 'Nano Banana', 'Seedance', '爆款选题'],
+    desc: '敏锐捕捉现象级动漫最新话热点，整合 Image2.6 与 Nano Banana 精准生成高质量角色关键帧，再以 Seedance 2.5 产出连贯视觉动效，攻克传统剪辑的素材限制。',
+    tags: ['Image2.6', 'Nano Banana', 'Seedance 2.5', '爆款选题'],
     accent: 'linear-gradient(135deg,#1b3b56,#2c5f85)',
     href: 'https://www.bilibili.com/video/BV1yaFXz3EDK',
   },
@@ -302,10 +317,10 @@ export const projects = [
     id: 'film',
     category: '内容创作',
     title: '《流年有迹》微电影',
-    role: '编剧 · 副导演',
+    role: '编剧 · 副导演（15 分钟剧情短片）',
     period: '2025.11 – 2025.12 · 15 分钟剧情短片',
     metric: '统筹 10 人制剧组',
-    desc: '独立构建故事框架与分镜设计，运用 AI 大语言模型润色台词、优化场景结构；作为核心主创统筹现场摄制调度，保障拍摄契合通告单进度。',
+    desc: '独立构建 15 分钟剧情短片故事框架与分镜，运用 AI 工具对剧本台词进行深度润色与场景结构优化；现场统筹 10 人制剧组摄制调度、协助演员走位及跨部门沟通，保障拍摄严格契合通告单进度。',
     tags: ['编剧', '副导演', 'AI 辅助创作', '现场统筹'],
     accent: 'linear-gradient(135deg,#16324a,#2c5f85)',
     cover: '/work-film.jpg',
@@ -316,10 +331,10 @@ export const projects = [
     id: 'farun-jun-er',
     category: '内容创作',
     title: '乡村纪实短片《法润军二，豆香兴村》',
-    role: '摄影师兼剪辑助理',
+    role: '摄影 · 灯光道具 · 剪辑',
     period: '2026 · 乡村纪实短片',
     metric: '纪实摄影 · 现场统筹',
-    desc: '统筹全片视听语言，灵活运用航拍与手持设备，在泥泞、密集蒸汽及夜间大光比等非标环境中精准完成动态抓拍与曝光控制。同时为不同受访者定制差异化视觉策略，在实拍中前置剪辑意识，通过虚实摇镜头等场面调度完成情绪转场，为后期叙事提供高质量素材。',
+    desc: '参与东莞理工学院“百千万工程”对口帮扶韶关新丰县军二村纪实拍摄，统筹长灯条与现场道具，灵活运用航拍与手持设备在泥泞、密集蒸汽及夜间大光比环境下精准控曝抓拍；以虚实摇镜头衔接情绪转场，协作完成 5 分钟地方版及完整版双版本剪辑与乡村环境音融合。',
     tags: ['纪实摄影', '航拍', '剪辑前置', '乡村题材'],
     accent: 'linear-gradient(135deg,#1b3b56,#234e70)',
     cover: '/work-farun-jun-er.webp',
@@ -367,33 +382,33 @@ export const projects = [
 export const strengths = [
   {
     icon: 'spark',
-    title: 'AI 内容生成',
-    desc: '熟练运用 Image2、Nano Banana、Seedance 等 AI 工具生成关键帧与视觉动效，构建高效的 AI 创作工作流。',
+    title: 'AIGC 影视管线',
+    desc: '熟练运用 Seedance 2.5、Image2.6、Nano Banana 与 Suno，把控中英双语口型分镜、多角色一致性与商业海报全流程出片。',
   },
   {
     icon: 'scissors',
-    title: '剪辑与包装',
-    desc: '精通 PR、AE、剪映，从节奏剪辑到特效包装，把素材打磨成具备传播力的成片。',
+    title: '后期剪辑与包装',
+    desc: '精通 Premiere Pro、After Effects 与剪映，兼顾节奏剪辑、特效包装与环境音融合，保障成片达到投流与传播标准。',
   },
   {
     icon: 'storyboard',
-    title: '分镜与脚本创意',
-    desc: '具备扎实的脚本创意与分镜设计能力，能把抽象诉求转化为清晰、有张力的镜头语言。',
+    title: 'Agent 工作流与自研提效',
+    desc: '结合 Agent 实现剧本润色与批量分镜生成，并独立开发多剧本分镜自动拆分与一键复制网页工具，大幅提升工业化交付效率。',
   },
   {
     icon: 'trend',
-    title: '热点选题嗅觉',
-    desc: '敏锐捕捉动漫、影视与 Meme 热点，快速产出契合平台传播逻辑的爆款选题。',
+    title: '爆款选题与热点嗅觉',
+    desc: '敏锐捕捉动漫、美剧与 Meme 热点，独立操盘双端 85 万+ 爆款与 4 万+ 跨界混剪，深谙短视频黄金开篇与留存逻辑。',
   },
   {
     icon: 'team',
-    title: '项目统筹策划',
-    desc: '统筹 10 人制剧组现场调度，协调演员走位与各部门沟通，保障项目按通告单推进。',
+    title: '纪实摄制与剧组统筹',
+    desc: '具备航拍、手持及泥泞/夜间大光比等非标环境控曝布光经验，曾统筹 10 人制剧组现场调度与通告单推进。',
   },
   {
     icon: 'cap',
-    title: '专业理论功底',
-    desc: '广播电视学科班出身，平均绩点 3.57、专业排名前 24%，传播学与节目策划基础扎实。',
+    title: '广电科班视听思维',
+    desc: '广播电视学本科出身，系统掌握非线性编辑、电视节目制作与传播学策划功底，能以“剪辑前置”思维把控分镜与成片质感。',
   },
 ]
 

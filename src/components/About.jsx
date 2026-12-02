@@ -1,4 +1,4 @@
-import { profile, stats } from '../data/content'
+import { profile, stats, experience } from '../data/content'
 import DotField from './DotField'
 import GlowCard from './GlowCard'
 import Icon from './Icon'
@@ -143,6 +143,39 @@ export default function About() {
           </div>
         </div>
       </div>
+
+      {/* 方案 A：底部通栏无框杂志履历带（与上方 440px | 1fr 同轴对齐） */}
+      {experience?.length ? (
+        <div className="container about__exp-strip">
+          {experience.map((exp) => (
+            <div key={exp.company} className="about__exp-row motion-card">
+              <div className="about__exp-left">
+                <span className="about__exp-label">EXPERIENCE · 商业实习</span>
+                <h3 className="about__exp-company">{exp.company}</h3>
+                <p className="about__exp-meta">
+                  <span>{exp.role}</span>
+                  <em>{exp.period}</em>
+                </p>
+              </div>
+
+              <div className="about__exp-right">
+                <ul className="about__exp-points">
+                  {exp.highlights.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+
+                {exp.platforms?.length ? (
+                  <p className="about__exp-platforms">
+                    <span>发行平台</span>
+                    {exp.platforms.join(' · ')}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </section>
   )
 }
